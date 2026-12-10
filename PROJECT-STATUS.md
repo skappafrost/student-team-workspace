@@ -3,7 +3,7 @@
 > **Ngày cập nhật:** 10/12/2026 (GMT+7)
 > **Trạng thái:** 🔁 **Đã mở lại sau đóng băng.** Đóng băng 20/09/2026 đã được thay bằng hai wave remediation: `integration/resume-2` (merge vào `main` 25/11/2026) và `integration/resume-3` (merge commit `1555383`, 10/12/2026). Audit 16/10 (`Team-workspace/.audit-20261016/REPORT.md`) là nguồn của cả hai. Nhánh đang mở cho phần audit còn lại: `fix/phase2-audit-remainder`.
 > **Repo:** `skappafrost/student-team-workspace`, public, GitHub Flow (`feat/*` + `harden/*` branches → draft PR → Skappa squash-merge)
-> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **999 passed / 70 file** (SQLite, 10/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **38 passed / 8 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **47 passed / 15 spec file** (10.9 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job** trên `b000f41` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
+> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **999 passed / 70 file** (SQLite, 10/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **42 passed / 9 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **48 passed / 16 spec file** (7.5 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job** trên `b000f41` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
 
 ---
 
@@ -108,7 +108,7 @@ Từ notes của anh trên gallery (`design-reference-my-notes.json`, 51 favorit
 
 > ⚠️ **Caveat khi verify bằng `git log`:** repo merge theo kiểu squash, nên **commit hash ≠ merge commit của PR**. Muốn biết PR nào đã landing, dùng `gh pr view <N> --json number,state,mergeCommit` — đừng kết luận từ `git log --oneline`. Chính hiểu nhầm này làm tài liệu cũ ghi sai trạng thái #123–#159 là "đang mở" cả tuần sau khi chúng đã merge.
 
-**Test baseline hiện tại (10/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **999 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **38 tests / 8 file**, và `cd app && bunx playwright test --workers=1` → **47 tests / 15 spec file**. Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
+**Test baseline hiện tại (10/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **999 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **38 tests / 8 file**, và `cd app && bunx playwright test --workers=1` → **48 tests / 16 spec file**. Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
 
 ---
 
@@ -166,12 +166,11 @@ Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **40 P
 
 ## 6. Việc tiếp theo
 
-**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-12, FE-13, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3` và nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`).
+**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-10, FE-12, FE-13, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3` và nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`, wiki tree).
 
 **Còn mở, đã kiểm lại trong code ngày 10/12/2026:**
 - **P-2** — `schemas.InviteOut` vẫn trả `token` ở mọi lần list invite (`schemas.py:80-90`). Binding theo email đã xong (#239); phần còn lại là bỏ token khỏi list, chỉ trả một lần lúc tạo.
 - **P-6** — CSP `connect-src` vẫn pin `http://localhost:8000` (`next.config.ts:43`); LAN vẫn phải đi qua BFF. Cần quyết same-origin hay mở host.
-- **FE-10** — server trả `PageTreeItem` có `children`, UI không đọc (`wiki/api/types.ts` không có `children`, `page-tree.tsx` không ai import).
 - **FE-11** — dropdown Assignee vẫn rỗng với non-admin: `GET /workspaces/{id}/members` yêu cầu `workspace.manage_members`. Cần endpoint directory riêng (kèm cập nhật `test_docs_contract` và `docs/API.md`).
 - **FE-17** — calendar vẫn `parseISO` timestamp naive-UTC (`calendar-view.tsx:60,242`).
 - **FE-14, FE-15, FE-18, FE-19, FE-22, FE-24** — audit cũ, chưa kiểm lại từng dòng; đừng lên lịch trước khi grep lại.
