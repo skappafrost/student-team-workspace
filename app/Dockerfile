@@ -11,8 +11,11 @@ WORKDIR /app
 # Install bun to use bun.lock for dependency resolution
 RUN npm install -g bun
 
-# Copy package-related files to leverage Docker cache
+# Copy package-related files to leverage Docker cache. `patches/` belongs here:
+# `package.json` declares `patchedDependencies`, and `bun install` fails outright
+# when the patch file it names is not in the build context at install time.
 COPY package.json bun.lock* ./
+COPY patches ./patches
 
 # Install dependencies with frozen lockfile for reproducible builds
 RUN --mount=type=cache,target=/root/.bun/install/cache \
