@@ -232,7 +232,7 @@ CI runs the jobs in `.github/workflows/ci.yml` on every push and PR — `ruff` (
 | Storage | ✅ ingress hardening + quota + authenticated read path | #128, #130, #132 merged |
 | AI assist | 🔶 provider-pluggable, offline fallback | no LLM wired yet |
 
-**In flight (open PRs):** the accurate list is in [`PROJECT-STATUS.md` §5](PROJECT-STATUS.md) — 40 open on 10/12/2026, of which **23 are already landed** (0 commits ahead of `main`) and only need closing. The rest are Dependabot bumps (#193 TypeScript 7 and #194 react-table 9 are **major**), two older PRs (#121, #137) and the stale T00x rehashes (#176–#184).
+**In flight (open PRs):** the accurate list is in [`PROJECT-STATUS.md` §5](PROJECT-STATUS.md) — **17 open** on 10/12/2026. The 23 PRs whose commits had already landed were closed that day (each carries a comment naming the wave that landed it). What remains is Dependabot (#193 TypeScript 7 and #194 react-table 9 are **major**), two older PRs (#121, #137) and the stale T00x rehashes (#176–#184).
 
 ## Roadmap
 

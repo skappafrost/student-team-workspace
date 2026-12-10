@@ -13,7 +13,7 @@
 
 **Ảnh chụp lúc đóng băng:** `9105cdc` = #220, item cuối của kế hoạch realtime 9 PR (#212–#220). Sau đó `main` đi tiếp tới `15b17bb` (#221, commit đóng băng), rồi tới `ea366a4` (merge `integration/resume-2`, 25/11) và `1555383` (merge `integration/resume-3`, 10/12, cộng 2 commit typegen = `b000f41`).
 
-**23 PR đã land, đang mở và phải close** (không merge lại). Kiểm bằng `git rev-list --count main..origin/<branch>` → 0 cho từng nhánh: #222, #224–#237 (land qua `integration/resume-2`), #238–#245 (land qua `integration/resume-3`), #247 (draft chỉ để chạy CI cho đúng cây merge). Tổng số PR mở là **40**; phần còn lại là Dependabot (#85, #190–#194), hai PR cũ chưa quyết (#121, #137) và vòng rehash #176–#184. Danh sách đầy đủ ở §5.
+**23 PR đã land đã được close ngày 10/12/2026** (không merge lại). Kiểm bằng `git rev-list --count main..origin/<branch>` → 0 cho từng nhánh: #222, #224–#237 (land qua `integration/resume-2`), #238–#245 (land qua `integration/resume-3`); #247 là PR draft chỉ để chạy CI và đã tự chuyển `closed/merged`. GitHub còn **17 PR mở**: Dependabot (#85, #190–#194), hai PR cũ chưa quyết (#121, #137) và vòng rehash #176–#184. Danh sách đầy đủ ở §5.
 
 Đóng băng trước đây dùng `gh pr lock`; 17 PR đó đã được mở khoá khi nối lại, nên đừng chạy `gh pr unlock` lần nữa.
 
@@ -149,13 +149,13 @@ stw/                           ← monorepo (git, branch main — lấy sha bằ
 
 ## 5. PRs đang mở (10/12/2026)
 
-Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **40 PR**, trong đó 23 đã land. Chạy lại API trước khi quote.
+Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **17 PR** mở ngày 10/12/2026, sau khi 23 PR đã-land được close (mỗi cái có comment nêu wave đã mang nó vào `main`).
 
 | PR | Loại | Nội dung | Hành động |
 |---|---|---|---|
-| #222, #224–#237 | 15 PR đã land | Wave remediation thứ nhất (nav, files, chat, notifications, CI gate, compose, CORS, SMTP/upload off loop, stamp CLI) — **merge vào `main` qua `integration/resume-2`** | **Close**, đừng merge lại: mỗi nhánh 0 commit ahead |
-| #238–#245 | 8 PR đã land | Wave thứ hai (bootstrap migrate, bỏ `create_all`, invite binding, recurrence bounds, bun unit runner, xoá fixture bịa, my-tasks SQL, current-workspace) — **merge qua `integration/resume-3`** | **Close** như trên |
-| #247 | PR draft để validate | Chỉ chứa `1555383` + 2 commit typegen, dùng để CI chạy trên đúng cây merge trước khi `main` được fast-forward | **Close** sau khi push |
+| #222, #224–#237 | 15 PR đã land | Wave remediation thứ nhất (nav, files, chat, notifications, CI gate, compose, CORS, SMTP/upload off loop, stamp CLI) — **merge vào `main` qua `integration/resume-2`** | Đã close 10/12/2026 (mỗi nhánh 0 commit ahead) |
+| #238–#245 | 8 PR đã land | Wave thứ hai (bootstrap migrate, bỏ `create_all`, invite binding, recurrence bounds, bun unit runner, xoá fixture bịa, my-tasks SQL, current-workspace) — **merge qua `integration/resume-3`** | Đã close như trên |
+| #247 | PR draft để validate | Chỉ chứa `1555383` + 2 commit typegen, dùng để CI chạy trên đúng cây merge trước khi `main` được fast-forward | Tự chuyển `closed/merged` khi `main` nhận commit |
 | #176–#184 | 9 PR rehash cũ | Hành vi đã landing từ #1–#11 và TA-wave | Close, đối chiếu §3 trước |
 | #121 | T020 pages search | Đã có TA3-2 (LIKE escape) + `fix/pages/search-limit-and-parent-cycles` | Review xem còn phần nào thiếu rồi close |
 | #137 | `feat/notifications-v2` | Bell + store từ mock; phần thật đã làm ở #243 | Gần như đã bị thay thế — close hoặc rebase lên #243 |
