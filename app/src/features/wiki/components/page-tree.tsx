@@ -112,9 +112,32 @@ interface PageTreeProps {
   className?: string;
 }
 
-export function PageTree({ pages, selectedId, onSelect, className }: PageTreeProps) {
+/**
+ * The nodes alone, without the panel chrome. The wiki sidebar has its own
+ * container, search box and "recent" section, and it used to render `pages.map`
+ * flat — which is why a nested page never appeared: the tree was built here and
+ * then not used anywhere.
+ */
+export function PageTreeList({ pages, selectedId, onSelect }: Omit<PageTreeProps, 'className'>) {
   const { root } = useMemo(() => buildPageMap(pages), [pages]);
 
+  return (
+    <div className='flex flex-col gap-0.5' data-testid='page-tree'>
+      {root.map((page) => (
+        <PageTreeNode
+          key={page.id}
+          page={page}
+          pages={pages}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          depth={0}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function PageTree({ pages, selectedId, onSelect, className }: PageTreeProps) {
   return (
     <div
       className={cn(
@@ -127,18 +150,7 @@ export function PageTree({ pages, selectedId, onSelect, className }: PageTreePro
         {pages.length === 0 ? (
           <div className='px-2 py-4 text-center text-sm text-muted-foreground'>No pages yet.</div>
         ) : (
-          <div className='flex flex-col gap-0.5'>
-            {root.map((page) => (
-              <PageTreeNode
-                key={page.id}
-                page={page}
-                pages={pages}
-                selectedId={selectedId}
-                onSelect={onSelect}
-                depth={0}
-              />
-            ))}
-          </div>
+          <PageTreeList pages={pages} selectedId={selectedId} onSelect={onSelect} />
         )}
       </ScrollArea>
     </div>

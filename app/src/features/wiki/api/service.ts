@@ -1,12 +1,15 @@
 import { WikiPage, WikiPageSummary, WikiPageVersion } from './types';
 import { createApiClient } from '@/lib/api-client';
+import { flattenPageTree } from '../lib/flatten-pages';
 
 const apiRequest = createApiClient('/api/pages');
 
 
 export async function getPages(): Promise<WikiPageSummary[]> {
   const data = await apiRequest<{ pages: WikiPageSummary[] }>('');
-  return data.pages || [];
+  // The endpoint answers a tree; every consumer here keys off `parent_id`, so a
+  // nested child used to vanish from the sidebar entirely.
+  return flattenPageTree(data.pages);
 }
 
 export async function searchPages(q: string, recent = false): Promise<WikiPageSummary[]> {

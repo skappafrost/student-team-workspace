@@ -5,6 +5,7 @@ import { Icons } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { WikiPageSummary } from '../api/types';
+import { PageTreeList } from './page-tree';
 
 interface WikiSidebarProps {
   pages: WikiPageSummary[];
@@ -74,22 +75,7 @@ export function WikiSidebar({
         {pages.length === 0 ? (
           <div className='text-muted-foreground px-2 py-4 text-center text-sm'>No pages found.</div>
         ) : (
-          <div className='flex flex-col gap-0.5'>
-            {pages.map((page) => (
-              <button
-                key={page.id}
-                type='button'
-                onClick={() => onSelect(page.id)}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors',
-                  selectedId === page.id ? 'bg-accent text-accent-foreground' : 'hover:bg-muted'
-                )}
-              >
-                <Icons.page className='text-muted-foreground size-4 shrink-0' />
-                <span className='truncate'>{page.title}</span>
-              </button>
-            ))}
-          </div>
+          <PageTreeList pages={pages} selectedId={selectedId} onSelect={onSelect} />
         )}
       </ScrollArea>
     </div>
