@@ -401,7 +401,10 @@ export interface paths {
         put?: never;
         /**
          * Accept Invite
-         * @description Accept an invitation by token and become a workspace member.
+         * @description Accept an invitation addressed to the caller's own email and become a member.
+         *
+         *     Only the account whose email the invitation was addressed to may redeem it;
+         *     any other authenticated caller gets 403 and the invitation stays pending.
          */
         post: operations["accept_invite_invites_accept_post"];
         delete?: never;
@@ -769,8 +772,9 @@ export interface paths {
          * List My Tasks
          * @description All tasks assigned to the current user across every workspace they belong to.
          *
-         *     Pagination: ``limit`` (1..1000, default = cap), ``offset`` (default 0) applied
-         *     after the due-bucket filter (the buckets are computed in Python).
+         *     Pagination: ``limit`` (1..1000, default = cap), ``offset`` (default 0). The
+         *     order (due date first, undated last), the ``due`` bucket and the page slice all
+         *     run in the database, so one page costs one page of rows.
          */
         get: operations["list_my_tasks_users_me_tasks_get"];
         put?: never;
