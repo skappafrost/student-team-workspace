@@ -23,4 +23,10 @@ export interface WorkspaceInvite {
   email: string;
   role: WorkspaceRole;
   invitedAt: string;
+  /**
+   * Only the create response carries it: the token is the capability that
+   * redeems the invitation. The list endpoint stopped returning it, which is why
+   * the settings page can copy a link exactly once — right after minting it.
+   */
+  token?: string;
 }

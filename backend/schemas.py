@@ -82,12 +82,25 @@ class InviteOut(BaseModel):
     workspace_id: str
     email: str
     role: str
-    token: str
     created_at: datetime
     expires_at: datetime
     accepted_at: datetime | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class InviteCreated(InviteOut):
+    """The create response, and the only one that carries the token.
+
+    The token is a bearer capability: whoever holds it can redeem the invite, so
+    it is returned exactly once, to the admin who just minted it, who then either
+    mails the link or hands it over (the local-first path, where no SMTP is
+    configured). List and role-change responses describe the invitation; putting
+    the token in those put every pending capability in one response, in a browser,
+    and in whatever logs a BFF keeps.
+    """
+
+    token: str
 
 
 class InviteAccept(BaseModel):

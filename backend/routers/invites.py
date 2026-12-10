@@ -39,7 +39,7 @@ def _matchable_email(email: str | None) -> str:
 
 
 @router.post(
-    "/workspaces/{workspace_id}/invites", response_model=schemas.InviteOut, status_code=201
+    "/workspaces/{workspace_id}/invites", response_model=schemas.InviteCreated, status_code=201
 )
 async def create_invite(
     workspace_id: str,

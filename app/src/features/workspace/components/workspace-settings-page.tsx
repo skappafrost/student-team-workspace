@@ -175,6 +175,20 @@ export default function WorkspaceSettingsPage() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<WorkspaceRole>('member');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Only the create response carries the token, so the copy-link affordance can
+  // exist exactly once — for the invitation just minted.
+  const [lastInvite, setLastInvite] = useState<WorkspaceInvite | null>(null);
+
+  const copyInviteLink = async () => {
+    if (!lastInvite?.token) return;
+    const url = `${window.location.origin}/invites/accept?token=${encodeURIComponent(lastInvite.token)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Invite link copied');
+    } catch {
+      toast.error('Could not copy the link — copy it from the address bar of a new tab.');
+    }
+  };
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,7 +198,8 @@ export default function WorkspaceSettingsPage() {
     }
     setIsSubmitting(true);
     try {
-      await sendInvite(email.trim(), role);
+      const invite = await sendInvite(email.trim(), role);
+      setLastInvite(invite);
       toast.success(`Invitation sent to ${email.trim()}`);
       setEmail('');
       setRole('member');
@@ -265,6 +280,26 @@ export default function WorkspaceSettingsPage() {
                 Invite
               </Button>
             </form>
+
+            {lastInvite?.token ? (
+              <div className='border-border/60 mt-4 rounded-lg border p-3'>
+                <p className='text-sm font-medium'>Invitation ready for {lastInvite.email}</p>
+                <p className='text-muted-foreground mt-1 text-xs'>
+                  The link appears once, right now. Send it to them: they must sign in with that
+                  address, and only that account can accept.
+                </p>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='mt-2 gap-2'
+                  onClick={() => void copyInviteLink()}
+                >
+                  <Icons.share className='size-4' />
+                  Copy invite link
+                </Button>
+              </div>
+            ) : null}
           </CardContent>
         </Card>
 

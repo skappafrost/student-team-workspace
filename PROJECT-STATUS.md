@@ -166,10 +166,9 @@ Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **17 P
 
 ## 6. Việc tiếp theo
 
-**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-10, FE-12, FE-13, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3` và nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`, wiki tree).
+**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-2, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-10, FE-12, FE-13, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3` và nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`, wiki tree, invite token).
 
 **Còn mở, đã kiểm lại trong code ngày 10/12/2026:**
-- **P-2** — `schemas.InviteOut` vẫn trả `token` ở mọi lần list invite (`schemas.py:80-90`). Binding theo email đã xong (#239); phần còn lại là bỏ token khỏi list, chỉ trả một lần lúc tạo.
 - **P-6** — CSP `connect-src` vẫn pin `http://localhost:8000` (`next.config.ts:43`); LAN vẫn phải đi qua BFF. Cần quyết same-origin hay mở host.
 - **FE-11** — dropdown Assignee vẫn rỗng với non-admin: `GET /workspaces/{id}/members` yêu cầu `workspace.manage_members`. Cần endpoint directory riêng (kèm cập nhật `test_docs_contract` và `docs/API.md`).
 - **FE-17** — calendar vẫn `parseISO` timestamp naive-UTC (`calendar-view.tsx:60,242`).

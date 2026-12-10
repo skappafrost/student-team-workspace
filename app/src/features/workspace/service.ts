@@ -28,6 +28,7 @@ function mapBackendInvite(invite: {
   id: string;
   email: string;
   role: string;
+  token?: string;
   created_at?: string;
   expires_at?: string;
 }): WorkspaceInvite {
@@ -35,7 +36,8 @@ function mapBackendInvite(invite: {
     id: invite.id,
     email: invite.email,
     role: invite.role as WorkspaceRole,
-    invitedAt: invite.created_at || new Date().toISOString()
+    invitedAt: invite.created_at || new Date().toISOString(),
+    ...(invite.token ? { token: invite.token } : {})
   };
 }
 

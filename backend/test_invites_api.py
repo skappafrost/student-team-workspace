@@ -57,6 +57,43 @@ def test_invite_lifecycle(client):
     assert r.json() == []
 
 
+def test_the_token_is_returned_once_and_never_in_a_listing(client):
+    """Create carries the token; list and role-change describe the invitation only.
+
+    The token is the capability that redeems an invite. Returning it on every
+    listing put the whole pending set in one response — and in the browser and
+    BFF logs of anyone who can read that list. The admin who minted it gets it
+    once, in the create response, which is what the settings page copies into a
+    link for the local-first flow (no SMTP).
+    """
+    owner_id = f"shape-owner-{uuid.uuid4().hex[:8]}"
+    as_user(client, owner_id)
+
+    slug = f"test-ws-{uuid.uuid4().hex[:8]}"
+    r = client.post("/workspaces", json={"name": "Shape WS", "slug": slug})
+    assert r.status_code == 201
+    ws_id = r.json()["id"]
+
+    r = client.post(
+        f"/workspaces/{ws_id}/invites",
+        json={"email": "shape-invitee@example.com", "role": "member"},
+    )
+    assert r.status_code == 201
+    created = r.json()
+    assert created["token"], "the create response must carry the token"
+    invite_id = created["id"]
+
+    r = client.get(f"/workspaces/{ws_id}/invites")
+    assert r.status_code == 200
+    listed = r.json()
+    assert len(listed) == 1
+    assert "token" not in listed[0], "a listing must not hand out the capability"
+
+    r = client.patch(f"/workspaces/{ws_id}/invites/{invite_id}", json={"role": "admin"})
+    assert r.status_code == 200
+    assert "token" not in r.json()
+
+
 def test_duplicate_membership_prevention(client):
     owner_id = f"dup-owner-{uuid.uuid4().hex[:8]}"
     as_user(client, owner_id)

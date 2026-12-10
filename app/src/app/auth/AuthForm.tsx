@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FieldGroup } from '@/components/ui/field';
 import { Icons } from '@/components/icons';
 import { type SessionUser } from '@/lib/auth';
+import { resolveRedirect } from '@/lib/auth-redirect';
 import { useAppForm } from '@/lib/form';
 
 const baseSchema = z.object({
@@ -87,7 +88,9 @@ export function AuthForm({
       setApiError(null);
       try {
         await onSubmit(value);
-        router.push('/dashboard');
+        // An invite link carries its token in `?from=`, so the sign-in form has
+        // to come back to the page it was opened from instead of the dashboard.
+        router.push(resolveRedirect(window.location.search));
         router.refresh();
       } catch (err) {
         setApiError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');

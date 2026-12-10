@@ -1578,6 +1578,41 @@ export interface components {
              */
             role: "co-owner" | "admin" | "member" | "guest";
         };
+        /**
+         * InviteCreated
+         * @description The create response, and the only one that carries the token.
+         *
+         *     The token is a bearer capability: whoever holds it can redeem the invite, so
+         *     it is returned exactly once, to the admin who just minted it, who then either
+         *     mails the link or hands it over (the local-first path, where no SMTP is
+         *     configured). List and role-change responses describe the invitation; putting
+         *     the token in those put every pending capability in one response, in a browser,
+         *     and in whatever logs a BFF keeps.
+         */
+        InviteCreated: {
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Email */
+            email: string;
+            /** Role */
+            role: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Accepted At */
+            accepted_at: string | null;
+            /** Token */
+            token: string;
+        };
         /** InviteOut */
         InviteOut: {
             /** Id */
@@ -1588,8 +1623,6 @@ export interface components {
             email: string;
             /** Role */
             role: string;
-            /** Token */
-            token: string;
             /**
              * Created At
              * Format: date-time
@@ -2738,7 +2771,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InviteOut"];
+                    "application/json": components["schemas"]["InviteCreated"];
                 };
             };
             /** @description Validation Error */
