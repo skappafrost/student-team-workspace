@@ -1344,7 +1344,10 @@ export interface components {
         };
         /** Body_upload_file_workspaces__workspace_id__files_post */
         Body_upload_file_workspaces__workspace_id__files_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Project Id */
             project_id?: string | null;
