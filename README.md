@@ -120,7 +120,7 @@ stw/
 │   ├── ws.py                   # in-process room manager
 │   ├── services.py             # notify() + log_activity() entry points
 │   ├── rate_limit.py           # sliding-window limiter + middleware
-│   └── test_*.py               # 56 test files · 770 tests
+│   └── test_*.py               # 70 test files · 999 tests
 ├── scripts/demo-packs/         # CI-validated demo data
 ├── docs/                       # API reference, contributing, release checklist
 ├── .github/workflows/ci.yml    # CI jobs — see § Testing
@@ -174,7 +174,7 @@ bun run dev:webpack            # → http://localhost:3000
 ## Testing
 
 ```bash
-# Backend — 770 tests, runs identically on SQLite and PostgreSQL
+# Backend — 999 tests, runs identically on SQLite and PostgreSQL
 cd backend && ./.venv/Scripts/python -m pytest -q
 
 # Migrations — exactly one head expected
@@ -222,17 +222,17 @@ CI runs the jobs in `.github/workflows/ci.yml` on every push and PR — `ruff` (
 | Area | Status | Evidence |
 |---|---|---|
 | Feature surface | ✅ all core modules shipped | 51 HTTP paths · 2 WebSocket routes · 20 mapped tables · 15 backend routers (recount: walk `app.routes` after `import app`) |
-| Backend suite | ✅ 770 collected, 769 passing | `pytest -q` on SQLite; same suite on Postgres 16 in CI |
+| Backend suite | ✅ 999 collected, 999 passing | `pytest -q` on SQLite (10/12/2026); same suite on Postgres 16 in CI |
 | Client tests | 🔶 two tiers, no component tier | job `frontend` runs `bun run test:unit` over `app/tests-unit/` (pure functions); job `frontend-e2e` runs the Playwright specs in `app/tests/` against a live backend. Component behavior neither tier reaches is still hand-verified — bun's runner has no jsdom |
 | Alembic | ✅ single head `r3_authorship_fks` | `alembic heads`; `/readyz` 503s if it ever splits |
 | Type check | ✅ clean | `tsc --noEmit` |
 | Backend lint | ✅ 0 errors, gated in CI | `ruff` job runs `ruff check .` from `backend/` on every PR |
 | Contrast | 🔶 manual only | light/dark screenshots in `app/qa-evidence/`; no automated WCAG gate exists |
-| Realtime | 🔴 **peer delivery broken** + single-process rooms | Two accepted sockets on the same channel URL, `POST …/messages` 201, peer never renders it. Reproduces on `main`; see `PROJECT-STATUS.md` §6 and `app/qa-evidence/ws-transport-realtime-report.json`. Rooms + presence refcount are in-memory → one uvicorn worker |
+| Realtime | ✅ peer delivery proven, single-process rooms | `app/tests/realtime-delivery.spec.ts` and `make realtime` assert a frame from one browser renders in another; rooms + presence refcount are in-memory → one uvicorn worker |
 | Storage | ✅ ingress hardening + quota + authenticated read path | #128, #130, #132 merged |
 | AI assist | 🔶 provider-pluggable, offline fallback | no LLM wired yet |
 
-**In flight (open PRs):** the accurate list is in [`PROJECT-STATUS.md` §5](PROJECT-STATUS.md) and comes from `gh pr list --state open` — 17 at 19/09/2026, mostly stale T00x rehashes (#176–#184, safe to close) and Dependabot bumps (#193 TypeScript 7 and #194 react-table 9 are **major**). The client-experience program is #137.
+**In flight (open PRs):** the accurate list is in [`PROJECT-STATUS.md` §5](PROJECT-STATUS.md) — 40 open on 10/12/2026, of which **23 are already landed** (0 commits ahead of `main`) and only need closing. The rest are Dependabot bumps (#193 TypeScript 7 and #194 react-table 9 are **major**), two older PRs (#121, #137) and the stale T00x rehashes (#176–#184).
 
 ## Roadmap
 

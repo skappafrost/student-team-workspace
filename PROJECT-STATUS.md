@@ -1,23 +1,21 @@
 # Student Team Workspace — Project Status
 
-> **Ngày cập nhật:** 20/09/2026 (GMT+7)
-> **Trạng thái:** 🧊 **BẢO TRÌ — đóng băng từ 2026-09-20.** Ảnh chụp `main` ở `9105cdc` (kế hoạch realtime 9 PR đã chạy xong, #212–#220). Đọc §0 trước khi làm bất cứ việc gì.
+> **Ngày cập nhật:** 10/12/2026 (GMT+7)
+> **Trạng thái:** 🔁 **Đã mở lại sau đóng băng.** Đóng băng 20/09/2026 đã được thay bằng hai wave remediation: `integration/resume-2` (merge vào `main` 25/11/2026) và `integration/resume-3` (merge commit `1555383`, 10/12/2026). Audit 16/10 (`Team-workspace/.audit-20261016/REPORT.md`) là nguồn của cả hai. Nhánh đang mở cho phần audit còn lại: `fix/phase2-audit-remainder`.
 > **Repo:** `skappafrost/student-team-workspace`, public, GitHub Flow (`feat/*` + `harden/*` branches → draft PR → Skappa squash-merge)
-> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **810 passed / 60 file** (SQLite; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock đã biết — lần chạy này không tái hiện, xanh trên CI Linux) · `--cov` → coverage **91.98%** với floor `fail_under = 90` (`backend/pyproject.toml:50`) · `alembic heads` = 1 (`r3_authorship_fks`) · `cd app && bunx playwright test --workers=1` → **37 passed / 10 spec file** · CI **6 jobs** (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`) — đo ngày 20/09/2026 trên `main` @ `9105cdc` (CI của PR cũng chạy đúng các lệnh đó trên Linux, nên mỗi số đo có hai lần xác nhận; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
+> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **999 passed / 70 file** (SQLite, 10/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **38 passed / 8 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **47 passed / 15 spec file** (10.9 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job** trên `b000f41` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
 
 ---
 
-## 0. Đóng băng để bảo trì (từ 2026-09-20)
+## 0. Đóng băng 20/09/2026 → mở lại (lịch sử, không phải trạng thái hiện tại)
 
-Repo ngừng nhận thay đổi cho tới khi có lệnh mở lại. Phần này là **ảnh chụp tại thời điểm dừng**, không phải kế hoạch đang chạy — mỗi mục đều kèm lệnh chạy lại để kiểm chứng, vì số liệu trong doc này cũ rất nhanh.
+Đóng băng kéo dài từ 20/09 tới 17/10/2026, khi wave remediation đầu tiên bắt đầu. Phần này giữ lại vì các bẫy harness bên dưới vẫn đúng và vẫn đã cứu thời gian; trạng thái repo thì đọc §3 và §5.
 
-**Ảnh chụp `main`:** `9105cdc` = #220, item cuối của kế hoạch sửa realtime 9 PR (#212–#220, mỗi cái một PR, đều squash-merge, CI 6/6 xanh). Không còn PR nào mở của riêng wave này, không có worktree nào sống, working tree sạch. *(Lưu ý: `main` thực tế đã đi tới `15b17bb` = #221, chính là commit đóng băng — dòng này ghi `9105cdc` vì đó là head lúc viết.)*
+**Ảnh chụp lúc đóng băng:** `9105cdc` = #220, item cuối của kế hoạch realtime 9 PR (#212–#220). Sau đó `main` đi tiếp tới `15b17bb` (#221, commit đóng băng), rồi tới `ea366a4` (merge `integration/resume-2`, 25/11) và `1555383` (merge `integration/resume-3`, 10/12, cộng 2 commit typegen = `b000f41`).
 
-**17 PR đang mở — đóng băng tại chỗ bằng `gh pr lock`, giữ nguyên branch và nội dung**, không merge, không đóng, không rebase: #85, #121, #137, #176–#184, #190–#194 (nội dung từng cái ở bảng §5). Mở khoá khi nối lại:
+**23 PR đã land, đang mở và phải close** (không merge lại). Kiểm bằng `git rev-list --count main..origin/<branch>` → 0 cho từng nhánh: #222, #224–#237 (land qua `integration/resume-2`), #238–#245 (land qua `integration/resume-3`), #247 (draft chỉ để chạy CI cho đúng cây merge). Tổng số PR mở là **40**; phần còn lại là Dependabot (#85, #190–#194), hai PR cũ chưa quyết (#121, #137) và vòng rehash #176–#184. Danh sách đầy đủ ở §5.
 
-```
-gh pr list --state open --json number --jq '.[].number' | xargs -n1 gh pr unlock
-```
+Đóng băng trước đây dùng `gh pr lock`; 17 PR đó đã được mở khoá khi nối lại, nên đừng chạy `gh pr unlock` lần nữa.
 
 Hệ quả phụ phải biết: PR bị lock thì author không push thêm được, nên Dependabot không update nổi #85/#190–#194; nếu nó tự đóng PR vì bị lock, branch vẫn còn trên remote và chạy lại workflow là lấy lại được. #176–#184 là vòng rehash của những hành vi đã landing từ #1–#175 — đối chiếu danh sách merged ở §3 trước khi quyết định, đừng merge.
 
@@ -110,7 +108,7 @@ Từ notes của anh trên gallery (`design-reference-my-notes.json`, 51 favorit
 
 > ⚠️ **Caveat khi verify bằng `git log`:** repo merge theo kiểu squash, nên **commit hash ≠ merge commit của PR**. Muốn biết PR nào đã landing, dùng `gh pr view <N> --json number,state,mergeCommit` — đừng kết luận từ `git log --oneline`. Chính hiểu nhầm này làm tài liệu cũ ghi sai trạng thái #123–#159 là "đang mở" cả tuần sau khi chúng đã merge.
 
-**Test baseline hiện tại:** `cd backend && .venv/Scripts/python -m pytest -q` → **810 tests / 60 file** (SQLite), và `cd app && bunx playwright test --workers=1` → **37 tests / 10 spec file**. Hai con số này đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
+**Test baseline hiện tại (10/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **999 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **38 tests / 8 file**, và `cd app && bunx playwright test --workers=1` → **47 tests / 15 spec file**. Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
 
 ---
 
@@ -127,7 +125,7 @@ stw/                           ← monorepo (git, branch main — lấy sha bằ
 ├── backend/                   ← FastAPI + Alembic + Docker Compose
 │   ├── routers/              ← 15 domain routers (thêm presence), 51 HTTP paths + 2 WS routes
 │   ├── alembic/versions/     ← head r3_authorship_fks (1 head duy nhất)
-│   └── test_*.py             ← 810 tests / 60 files, full suite xanh (SQLite + Postgres);
+│   └── test_*.py             ← 999 tests / 70 files, full suite xanh (SQLite + Postgres);
 │                                test_ws_handshake_subprotocol.py chặn hồi quy RFC 6455 §4.1
 ├── docs/API.md               ← endpoint map + realtime + BFF map + changelog
 ├── docs/OPS.md               ← backup / retention / verification
@@ -149,23 +147,36 @@ stw/                           ← monorepo (git, branch main — lấy sha bằ
 
 ---
 
-## 5. PRs đang mở (19/09/2026)
+## 5. PRs đang mở (10/12/2026)
 
-Lấy từ `gh pr list --repo skappafrost/student-team-workspace --state open` — **17 PR**. Chạy lại lệnh trước khi quote; đừng tin bảng này sau vài ngày.
+Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **40 PR**, trong đó 23 đã land. Chạy lại API trước khi quote.
 
-| PR | Branch / loại | Nội dung | Hành động |
+| PR | Loại | Nội dung | Hành động |
 |---|---|---|---|
-| #176–#184 | `feature/T00x-…` (9 PR) | **Vòng rehash cũ** của T001, T002, T003, T004, T009, T012, T014, T015, T040 — các hành vi này đã landing từ lâu (#1–#11 và TA-wave). | Đối chiếu từng cái với danh sách merged ở §3 rồi **close không merge** |
-| #121 | `feature/T020-…` | T020 — search correctness/privacy trên pages | Đã có TA3-2 (LIKE escape); review xem còn phần nào thiếu |
-| #137 | `feat/notifications-v2` | Client notifications v2 (Bell đọc từ mock Zustand store, chưa nối `/api/notifications` thật) | Quyết định: merge sau S-wave hay đóng |
-| #85 | Dependabot `@shadcn/react` 0.2.1 → 0.3.1 | Minor, rủi ro API thấp | Giữ, cần smoke test |
-| #190–#192 | Dependabot backend | fastapi `>=0.112→0.141`, httpx `0.27→0.28`, uvicorn `0.30→0.53` | Bump thường, chạy full suite |
-| #193 | Dependabot `typescript` 5.7.2 → **7.0.2** | **MAJOR** | Không merge dồn với PR khác; cần `bun run typecheck` + build |
-| #194 | Dependabot `@tanstack/react-table` 8 → **9** | **MAJOR** | Như trên |
+| #222, #224–#237 | 15 PR đã land | Wave remediation thứ nhất (nav, files, chat, notifications, CI gate, compose, CORS, SMTP/upload off loop, stamp CLI) — **merge vào `main` qua `integration/resume-2`** | **Close**, đừng merge lại: mỗi nhánh 0 commit ahead |
+| #238–#245 | 8 PR đã land | Wave thứ hai (bootstrap migrate, bỏ `create_all`, invite binding, recurrence bounds, bun unit runner, xoá fixture bịa, my-tasks SQL, current-workspace) — **merge qua `integration/resume-3`** | **Close** như trên |
+| #247 | PR draft để validate | Chỉ chứa `1555383` + 2 commit typegen, dùng để CI chạy trên đúng cây merge trước khi `main` được fast-forward | **Close** sau khi push |
+| #176–#184 | 9 PR rehash cũ | Hành vi đã landing từ #1–#11 và TA-wave | Close, đối chiếu §3 trước |
+| #121 | T020 pages search | Đã có TA3-2 (LIKE escape) + `fix/pages/search-limit-and-parent-cycles` | Review xem còn phần nào thiếu rồi close |
+| #137 | `feat/notifications-v2` | Bell + store từ mock; phần thật đã làm ở #243 | Gần như đã bị thay thế — close hoặc rebase lên #243 |
+| #85, #190–#192 | Dependabot minor | `@shadcn/react`, fastapi, httpx, uvicorn | Chạy full suite rồi merge |
+| #193, #194 | Dependabot **major** | typescript 7.0.2, `@tanstack/react-table` 9 | Mỗi cái một PR riêng, cần typecheck + build |
 
 ---
 
 ## 6. Việc tiếp theo
+
+**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-12, FE-13, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3` và nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`).
+
+**Còn mở, đã kiểm lại trong code ngày 10/12/2026:**
+- **P-2** — `schemas.InviteOut` vẫn trả `token` ở mọi lần list invite (`schemas.py:80-90`). Binding theo email đã xong (#239); phần còn lại là bỏ token khỏi list, chỉ trả một lần lúc tạo.
+- **P-6** — CSP `connect-src` vẫn pin `http://localhost:8000` (`next.config.ts:43`); LAN vẫn phải đi qua BFF. Cần quyết same-origin hay mở host.
+- **FE-10** — server trả `PageTreeItem` có `children`, UI không đọc (`wiki/api/types.ts` không có `children`, `page-tree.tsx` không ai import).
+- **FE-11** — dropdown Assignee vẫn rỗng với non-admin: `GET /workspaces/{id}/members` yêu cầu `workspace.manage_members`. Cần endpoint directory riêng (kèm cập nhật `test_docs_contract` và `docs/API.md`).
+- **FE-17** — calendar vẫn `parseISO` timestamp naive-UTC (`calendar-view.tsx:60,242`).
+- **FE-14, FE-15, FE-18, FE-19, FE-22, FE-24** — audit cũ, chưa kiểm lại từng dòng; đừng lên lịch trước khi grep lại.
+- **Typegen gate phụ thuộc `requirements.txt` trôi nổi** — cùng một cây có thể đỏ ngày mai khi PyPI ra bản mới (`pydantic`, `fastapi`). Cần pin trần version.
+- **Dependabot** — #193 (TypeScript 7) và #194 (react-table 9) là major, mỗi cái một PR riêng; #85/#190–#192 chạy full suite rồi merge.
 
 **Product**
 - [ ] **S6 còn nợ (UI)**, branch tiếp theo `feat/rt-presence-ui-2`: ba bề mặt chưa nối presence — (1) roster sắp xếp theo presence, (2) dot trong dialog New DM, (3) chữ "N online" ở overview. Chỉ (1) đã có reference trong ledger (`chat-collab__zulip`, `status: "sourced"` — rule: đang hoạt động trước, rồi idle, offline gom xuống cuối); (2) và (3) **chưa có record nào**, nên theo quy trình §Design-Reference của `AGENTS.md` là tìm nguồn + chép vào catalog *trước khi* thi công, không tự chế visual. Riêng (3) còn một nợ kỹ thuật nhỏ: `onlineCount` đã bị bỏ khỏi presence context trong #219 vì không consumer nào đọc nó; làm mục này thì tính trực tiếp từ `byUser` trong component, hoặc đưa lại field kèm test chứng minh có người dùng.
@@ -193,11 +204,11 @@ Lấy từ `gh pr list --repo skappafrost/student-team-workspace --state open` �
   - **Đã chọn phương án "thêm route", xong trong PR `harden/notification-mark-all-read` (chưa merge):** route mới scoped theo caller, idempotent, có 3 test (đủ bao gồm 401 khi thiếu cookie và không đụng row của user khác). Gate `test_docs_contract.py` ép sửa luôn: bỏ exemption `STALE_ROWS_OK`, đếm route header 51 → 52.
 - [x] `app/src/features/workspace/components/workspace-settings-page.tsx:31` liệt kê roles `owner|admin|member|**viewer**` trong khi backend chỉ có `owner|admin|member|**guest**` (`authorization.py:17`). Dropdown cho phép chọn "viewer" — role không tồn tại ở server.
   - **Sai: đã được sửa từ trước, doc này ghi n outdated.** Code hiện tại là `const ROLES: WorkspaceRole[] = ['owner', 'admin', 'member', 'guest'];` (`workspace-settings-page.tsx:34`, không phải `:31`). Mục này thuộc loại "đã xong nhưng vẫn ghi là đang mở" — kiểm lại trước khi động vào.
-- [ ] Chuông notification (`app/src/features/notifications/utils/store.ts:105`) vẫn đọc `mockNotifications` tại `:23`, chưa nối `GET /api/notifications` thật.
+- [x] Chuông notification nay đọc `GET /api/notifications` thật (`notifications/utils/store.ts` không còn `mockNotifications`; #243).
 - [x] CI gate `ruff check` (#195): 170 lỗi về 0. `ruff format` vẫn **không** gate.
 - [x] `app/.env.local` từng để `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000` trong khi CONTRIBUTING bắt dùng `localhost`: `session_token` là `SameSite=Lax` nên khác hostname = cookie không gửi lên WS upgrade → **mọi handshake chat + presence bị từ chối trước `accept()`** (app gửi 4401, browser chỉ nhận HTTP 403), và console thì im lặng. Nay `env.example.txt` đã chứa biến này (#207) nên không còn bước "thêm tay", và `lib/realtime/use-websocket.ts` log rõ tên lỗi + hostname rồi **không** retry (#201).
 - [x] Frontend CI (#208): job `frontend` chạy `oxlint --deny-warnings src` + `typecheck` + `bun run test:unit` (runner tích hợp trong bun, test hàm thuần trong `app/tests-unit/`) + `build`; job `frontend-e2e` chạy 37 Playwright test với backend sống (tự khởi động qua `playwright.config.ts`, `workers=1`). Lần chạy đầu của job này đỏ vì config tìm `backend/.venv` mà CI không tạo → đã sửa trong cùng PR; hiện 6/6 job xanh.
-- [ ] **`app/src/app/api/workspace/members/route.ts:49-57` trả `seededMembers` (dữ liệu bịa)** khi thiếu cookie hoặc backend không reachable, và PATCH thì mutate thẳng fixture trong bộ nhớ. `workspace-settings-invite.spec.ts` từng assert đúng dữ liệu bịa đó (`Demo Admin`, `Jane Member`) — đã viết lại trong #208. Presence dot chỉ render khi `user_id` có trong payload nên row bịa không dot, nhưng bản thân cơ chế fallback vẫn là defect chưa ai xử lý.
+- [x] BFF member/invite/page không còn trả dữ liệu bịa: `features/workspace/fixture.ts` đã xoá, route trả lỗi thật (#243).
 - [x] 🔶 → ✅ **Quan sát "socket đóng dưới tải" là lỗi của dụng cụ đo, không phải của sản phẩm.** Trước lần đo này, `watchSockets` gắn listener *sau* khi `openPage` đã điều hướng (Playwright chỉ báo socket mở **sau khi** listener được gắn) và bộ lọc `:8000` gộp chung hai namespace — mà từ #211 một trang chat giữ **hai** socket backend (channel + presence). Con số "2→3 socket" vì thế không đo cái nó tưởng là đo. Đo lại với dụng cụ đã sửa (tách theo đường dẫn URL, gắn trước điều hướng):
   - toàn bộ suite song song, 32/32 pass, mỗi page **chính xác 1 channel socket**;
   - không có close nào mang mã keepalive: 4 channel + 25 presence đều là `1001` (client chủ động đóng). Chỉ **1** lần `1005` trong 30 handshake, và nó không tái hiện ở lần chạy sau đó;

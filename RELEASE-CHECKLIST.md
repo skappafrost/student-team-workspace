@@ -1,8 +1,8 @@
 # STW Release Checklist
 
 > **Scope:** Local-first release. Cloud deployment is intentionally out of scope for now.
-> **Updated:** 2026-09-19
-> **Verified on:** `pytest -q` **770 collected / 769 passed** (SQLite) · `bun run typecheck` clean · `alembic heads` = 1 (`r3_authorship_fks`) · `ruff check .` from `backend/` clean. Re-run these before quoting the line — every number in this repo's docs went stale once already by staying literal.
+> **Updated:** 2026-12-10
+> **Verified on:** `pytest -q` **999 passed / 70 file** (SQLite) · `bun run typecheck` clean · `bun test tests-unit` **38 passed** · `alembic heads` = 1 (`r3_authorship_fks`) · `ruff check .` from `backend/` clean · `next build` exit 0. Re-run these before quoting the line — every number in this repo's docs went stale once already by staying literal.
 
 ---
 
@@ -24,7 +24,7 @@
 | T-wave | Security audit fixes (T001–T050) | ✅ Merged | T003 test-auth gate, T004 real-JWT fixtures, T009 bcrypt policy, T015 duplicate-membership guard, T040 file-delete + orphan sweeper — all landed (#1–#11) |
 | TA-wave | Backend contract hardening | ✅ Merged | Auth refresh + secret governance, upload ingress/egress + quota, pagination contract, notification fan-out, WS auth, N+1 + indexes, dialect parity, ops maintenance, observability, coverage floor, security regression pack (#123–#175) |
 | Recovery | Repairs after squash-merges dropped wiring | ✅ Merged | Restored backend import, `/auth/refresh`, upload path, message-search escaping; narrowed the `conftest.py` exception mask that had been hiding the breakage; merged the split Alembic heads (#185, #188) |
-| S-wave | Realtime presence | 🔄 In progress | S3 single-head + S4 `PresenceState` (#188), S5 presence service + HTTP set/list + WS fan-out (#189). **S6 presence UI (frontend) not started** |
+| S-wave | Realtime presence | ✅ Done | S3 single-head + S4 `PresenceState` (#188), S5 presence service + WS fan-out (#189), S6 presence UI (#210, #211), vòng realtime S6-RT1…RT9 (#212–#220). Nợ còn lại (roster theo presence, dot trong New DM, "N online") nằm ở `PROJECT-STATUS.md` §6 |
 
 ---
 
