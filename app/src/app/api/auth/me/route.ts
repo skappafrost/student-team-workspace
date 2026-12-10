@@ -17,7 +17,13 @@ export async function GET() {
   });
 
   if (!res.ok) {
-    return NextResponse.json({ user: null }, { status: res.status });
+    const body = NextResponse.json({ user: null }, { status: res.status });
+    if (res.status === 401) {
+      // Defence in depth for the same loop the proxy breaks: this is a response
+      // the browser receives, so it can clear the dead cookie directly.
+      body.cookies.delete('session_token');
+    }
+    return body;
   }
 
   const user = (await res.json()) as Record<string, unknown>;

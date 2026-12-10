@@ -515,8 +515,12 @@ export default function ChatPage() {
                   // updating is the one failure this surface must not let look
                   // like a quiet success. `idle` means no channel is selected,
                   // and `connecting` is the first attempt — neither is worth
-                  // interrupting the user for; `reconnecting` is.
-                  (socketStatus === 'reconnecting' && 'Connection lost — reconnecting…')}
+                  // interrupting the user for; `reconnecting` and `refused` are.
+                  (socketStatus === 'reconnecting'
+                    ? 'Connection lost — reconnecting…'
+                    : socketStatus === 'refused'
+                      ? 'Realtime is off: the server refused this socket. Messages refresh manually.'
+                      : null)}
               </div>
               <MessageInput
                 value={draft}

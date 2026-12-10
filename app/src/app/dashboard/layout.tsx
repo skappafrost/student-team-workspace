@@ -93,7 +93,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
       };
       return <DashboardLayoutContent user={devUser}>{children}</DashboardLayoutContent>;
     }
-    redirect('/auth/sign-in');
+    // The cookie is still there but the server no longer honours it (revoked
+    // session, expired token). Sending the browser to a plain sign-in URL put the
+    // proxy back in front of a "has cookie -> dashboard" redirect and looped;
+    // `expired=1` is the signal the proxy clears the cookie on.
+    redirect('/auth/sign-in?expired=1');
   }
 
   // Persisting the sidebar state in the cookie.

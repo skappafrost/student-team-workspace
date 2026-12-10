@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { decideAfterClose } from './reconnect-policy';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -57,7 +58,7 @@ function cookieWillReach(url: string): boolean {
 }
 
 /** What the caller needs to render instead of a silently stale list. */
-export type RealtimeStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
+export type RealtimeStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'refused';
 
 export interface UseRealtimeSocketOptions {
   /** Full `ws://` URL, or null to stay disconnected. */
@@ -83,6 +84,7 @@ export function useRealtimeSocket({ url, onMessage, onOpen, onClose }: UseRealti
   const socketRef = useRef<WebSocket | null>(null);
   const timerRef = useRef<number | null>(null);
   const delayRef = useRef<number>(RECONNECT_MIN_MS);
+  const attemptsRef = useRef(0);
   const handlersRef = useRef({ onMessage, onOpen, onClose });
   const [status, setStatus] = useState<RealtimeStatus>(url ? 'connecting' : 'idle');
 
@@ -124,6 +126,7 @@ export function useRealtimeSocket({ url, onMessage, onOpen, onClose }: UseRealti
         socketRef.current = socket;
 
         socket.addEventListener('open', () => {
+          attemptsRef.current = 0;
           delayRef.current = RECONNECT_MIN_MS;
           setStatus('open');
           handlersRef.current.onOpen?.();
@@ -143,9 +146,22 @@ export function useRealtimeSocket({ url, onMessage, onOpen, onClose }: UseRealti
           handlersRef.current.onMessage?.(data);
         });
 
-        socket.addEventListener('close', () => {
-          setStatus('reconnecting');
+        socket.addEventListener('close', (event) => {
           handlersRef.current.onClose?.();
+          const decision = decideAfterClose(event.code, attemptsRef.current + 1);
+          if (decision === 'refuse') {
+            // Refused after accept (4401/4403/4404), or a handshake that never
+            // opened once. Retrying cannot fix either, and the UI used to say
+            // "reconnecting" about it forever.
+            console.error(
+              `[stw-realtime] giving up on ${url}: close ${event.code} after ` +
+                `${attemptsRef.current + 1} attempt(s) without an open.`
+            );
+            setStatus('refused');
+            return;
+          }
+          attemptsRef.current += 1;
+          setStatus('reconnecting');
           if (!cancelled) scheduleReconnect();
         });
 

@@ -21,6 +21,15 @@ export function proxy(request: NextRequest): NextResponse {
   const hasSession = Boolean(request.cookies.get('session_token')?.value);
 
   if (pathname.startsWith('/auth/') && hasSession) {
+    // `expired=1` is what the dashboard sends when the token behind the cookie
+    // was revoked or has expired. The cookie is still present, so redirecting
+    // back to /dashboard is exactly what produced ERR_TOO_MANY_REDIRECTS:
+    // clear it here and let the sign-in page render.
+    if (request.nextUrl.searchParams.get('expired') === '1') {
+      const response = NextResponse.next();
+      response.cookies.delete('session_token');
+      return response;
+    }
     return NextResponse.redirect(new URL('/dashboard/overview', request.url));
   }
 
