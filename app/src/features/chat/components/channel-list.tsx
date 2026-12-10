@@ -14,6 +14,7 @@ import { Channel, DMChannel } from '../api/types';
 interface ChannelListProps {
   channels: Channel[];
   dms?: DMChannel[];
+  dmError?: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
   action?: React.ReactNode;
@@ -23,6 +24,7 @@ interface ChannelListProps {
 export function ChannelList({
   channels,
   dms = [],
+  dmError = false,
   selectedId,
   onSelect,
   action,
@@ -128,7 +130,7 @@ export function ChannelList({
           );
         })}
 
-        {dmAction || filteredDms.length > 0 ? (
+        {dmAction || filteredDms.length > 0 || dmError ? (
           <div className='pt-3'>
             <div className='flex items-center justify-between gap-2 px-1 pb-2'>
               <p className='text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase'>
@@ -137,7 +139,11 @@ export function ChannelList({
               {dmAction}
             </div>
             <div className='space-y-2' role='list' aria-label='Direct messages'>
-              {filteredDms.length === 0 ? (
+              {dmError ? (
+                <p className='text-muted-foreground px-1 py-2 text-xs'>
+                  Direct messages couldn&apos;t be loaded.
+                </p>
+              ) : filteredDms.length === 0 ? (
                 <p className='text-muted-foreground px-1 py-2 text-xs'>No conversations yet</p>
               ) : (
                 filteredDms.map((dm) => {

@@ -71,8 +71,16 @@ export async function sendMessage(
 
 export async function getDMs(): Promise<DMChannel[]> {
   const res = await fetch('/api/dms', { credentials: 'include' });
-  const data = (await res.json().catch(() => ({}))) as { dms?: DMChannel[] };
-  if (!res.ok) return [];
+  const data = (await res.json().catch(() => ({}))) as {
+    dms?: DMChannel[];
+    error?: string;
+    detail?: string;
+  };
+  // Returning `[]` here made a refusal look like "you have no direct messages".
+  // React Query can only tell the two apart if the failure is thrown.
+  if (!res.ok) {
+    throw new Error(data.error || data.detail || `Could not load direct messages (${res.status})`);
+  }
   return data.dms ?? [];
 }
 
@@ -95,8 +103,16 @@ export async function createDM(userId: string): Promise<DMChannel> {
 
 export async function getMembers(): Promise<WorkspaceMember[]> {
   const res = await fetch('/api/workspace/members', { credentials: 'include' });
-  const data = (await res.json().catch(() => ({}))) as { members?: WorkspaceMember[] };
-  if (!res.ok) return [];
+  const data = (await res.json().catch(() => ({}))) as {
+    members?: WorkspaceMember[];
+    error?: string;
+    detail?: string;
+  };
+  // Same rule as `getDMs`: a 403 from the admin-gated member list used to render
+  // as "no other members yet", which is a different statement entirely.
+  if (!res.ok) {
+    throw new Error(data.error || data.detail || `Could not load members (${res.status})`);
+  }
   return data.members ?? [];
 }
 

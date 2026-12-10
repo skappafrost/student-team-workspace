@@ -48,6 +48,16 @@ function buildOptimisticMessage(
   };
 }
 
+/**
+ * The parent id a send may actually use. An optimistic message has no server
+ * row, so a reply to one used to carry `pending-<uuid>` and the whole send was
+ * answered with 404.
+ */
+function settledReplyId(message: Message | null): string | null {
+  if (!message || message.id.startsWith('pending-')) return null;
+  return message.id;
+}
+
 export default function ChatPage() {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -179,7 +189,12 @@ export default function ChatPage() {
       if (!selectedChannel) throw new Error('No channel selected');
       return sendMessage(selectedChannel.id, {
         content,
-        parent_id: replyingTo?.id ?? null
+        // A reply to a message that has not been persisted yet would carry
+        // `pending-<uuid>` as its parent_id, which the server answers with 404
+        // and the whole send is lost. The reaction path already guards this; the
+        // composer did not, and replying fast to your own new message is exactly
+        // when it happened.
+        parent_id: settledReplyId(replyingTo)
       });
     },
     onMutate: async (content) => {
@@ -189,7 +204,7 @@ export default function ChatPage() {
       const optimistic = buildOptimisticMessage(
         content,
         selectedChannel.id,
-        replyingTo?.id ?? null,
+        settledReplyId(replyingTo),
         currentUserId ?? 'you'
       );
       queryClient.setQueryData<Message[]>(key, (old) => [...(old ?? []), optimistic]);
@@ -386,6 +401,7 @@ export default function ChatPage() {
         <ChannelList
           channels={channelsQuery.data ?? []}
           dms={dmsQuery.data ?? []}
+          dmError={dmsQuery.isError}
           selectedId={selectedChannel?.id ?? null}
           onSelect={setSelectedId}
           action={
@@ -482,7 +498,12 @@ export default function ChatPage() {
                   <MessageList
                     messages={messagesQuery.data ?? []}
                     currentUserId={currentUserId}
-                    onReply={setReplyingTo}
+                    onReply={(message) => {
+                      // Replying to a row that has not settled would open a
+                      // composer whose send cannot succeed; the payload guard in
+                      // the mutation is the second half of the same rule.
+                      if (!message.id.startsWith('pending-')) setReplyingTo(message);
+                    }}
                     onToggleReaction={handleToggleReaction}
                   />
                 </>

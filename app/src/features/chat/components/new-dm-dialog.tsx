@@ -55,8 +55,12 @@ export function NewDMDialog({ currentUserId, onSubmit, isSubmitting }: NewDMDial
         </DialogHeader>
         <div className='max-h-64 space-y-1 overflow-y-auto' role='list'>
           {membersQuery.isLoading ? (
-            <p className='text-muted-foreground py-4 text-center text-sm'>Loading members…</p>
-          ) : others.length === 0 ? (
+                      <p className='text-muted-foreground py-4 text-center text-sm'>Loading members…</p>
+                    ) : membersQuery.isError ? (
+                      <p className='text-muted-foreground py-4 text-center text-sm'>
+                        Couldn&apos;t load members. Listing them needs admin rights on the server.
+                      </p>
+                    ) : others.length === 0 ? (
             <p className='text-muted-foreground py-4 text-center text-sm'>No other members yet.</p>
           ) : (
             others.map((member) => {

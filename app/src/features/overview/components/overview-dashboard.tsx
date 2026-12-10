@@ -226,7 +226,12 @@ export default function OverviewDashboard() {
                 <CardDescription>What the team has been up to</CardDescription>
               </CardHeader>
               <CardContent>
-                {activity.length === 0 ? (
+                {activityQuery.isError ? (
+                  <p className='text-muted-foreground py-8 text-center text-sm'>
+                    Couldn&apos;t load activity. The feed is unavailable right now — this is not
+                    the same as an empty one.
+                  </p>
+                ) : activity.length === 0 ? (
                   <p className='text-muted-foreground py-8 text-center text-sm'>
                     No activity yet. Create a task, event or page to get things moving.
                   </p>
