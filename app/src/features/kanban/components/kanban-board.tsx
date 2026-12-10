@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { taskKeys, tasksQueryOptions } from '../api/queries';
 import { createTask, updateTask } from '../api/service';
-import { Task, TaskStatus } from '../api/types';
+import { Task, TaskStatus, UpdateTaskPayload } from '../api/types';
+import { isNoopDrop, planDrop } from '../lib/drop-position';
 import { TaskColumn } from './board-column';
 import { TaskCard } from './task-card';
 import { TaskDetailSheet } from './task-detail-sheet';
@@ -59,14 +60,17 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
     }
   });
 
-  const update = useMutation({
-    mutationFn: ({ taskId, payload }: { taskId: string; payload: { status: TaskStatus } }) =>
-      updateTask(taskId, payload),
+  const move = useMutation({
+    mutationFn: (patches: { taskId: string; payload: UpdateTaskPayload }[]) =>
+      Promise.all(patches.map((patch) => updateTask(patch.taskId, patch.payload))),
     onSuccess: () => {
       return queryClient.invalidateQueries({ queryKey: taskKeys.all });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update task');
+      toast.error(err instanceof Error ? err.message : 'Failed to move task');
+      // The renumbered column was a guess. The server's copy is the truth, so a
+      // failed write refetches instead of leaving the card where it looks.
+      return queryClient.invalidateQueries({ queryKey: taskKeys.all });
     }
   });
 
@@ -119,34 +123,39 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
         }
       }
     }
-    if (!destinationColumn || destinationColumn === sourceColumn) return;
+    if (!destinationColumn) return;
 
     const task = columns[sourceColumn].find((t) => t.id === activeId);
     if (!task) return;
 
+    // Same-column drops used to return above, which is exactly the drag a board
+    // is used for. `planDrop` also renumbers positions, so the order it shows is
+    // the order a refetch returns.
+    const destinationTasks = columns[destinationColumn];
+    const plan = planDrop(destinationTasks, task, overId);
+    if (sourceColumn === destinationColumn && isNoopDrop(plan, activeId, destinationTasks)) {
+      return;
+    }
+
     setColumns((prev) => {
       const next = { ...prev };
-      next[sourceColumn] = next[sourceColumn].filter((t) => t.id !== activeId);
-      next[destinationColumn] = [
-        ...next[destinationColumn],
-        { ...task, status: destinationColumn }
-      ];
+      if (sourceColumn !== destinationColumn) {
+        next[sourceColumn] = prev[sourceColumn].filter((t) => t.id !== activeId);
+      }
+      next[destinationColumn] = plan.order.map((t) => ({ ...t, status: destinationColumn }));
       return next;
     });
 
-    update.mutate(
-      { taskId: activeId, payload: { status: destinationColumn } },
-      {
-        onError: () => {
-          setColumns((prev) => {
-            const next = { ...prev };
-            next[destinationColumn] = next[destinationColumn].filter((t) => t.id !== activeId);
-            next[sourceColumn] = [...next[sourceColumn], task];
-            return next;
-          });
-        }
-      }
-    );
+    const patches = plan.updates.map((row) => ({
+      taskId: row.id,
+      payload: { position: row.position } as UpdateTaskPayload
+    }));
+    if (sourceColumn !== destinationColumn) {
+      const moved = patches.find((patch) => patch.taskId === activeId);
+      if (moved) moved.payload.status = destinationColumn;
+      else patches.push({ taskId: activeId, payload: { status: destinationColumn } });
+    }
+    if (patches.length > 0) move.mutate(patches);
   };
 
   if (isLoading) {
