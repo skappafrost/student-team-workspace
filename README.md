@@ -120,7 +120,7 @@ stw/
 │   ├── ws.py                   # in-process room manager
 │   ├── services.py             # notify() + log_activity() entry points
 │   ├── rate_limit.py           # sliding-window limiter + middleware
-│   └── test_*.py               # 70 test files · 999 tests
+│   └── test_*.py               # 70 test files · 1000 tests
 ├── scripts/demo-packs/         # CI-validated demo data
 ├── docs/                       # API reference, contributing, release checklist
 ├── .github/workflows/ci.yml    # CI jobs — see § Testing
@@ -174,7 +174,7 @@ bun run dev:webpack            # → http://localhost:3000
 ## Testing
 
 ```bash
-# Backend — 999 tests, runs identically on SQLite and PostgreSQL
+# Backend — 1000 tests, runs identically on SQLite and PostgreSQL
 cd backend && ./.venv/Scripts/python -m pytest -q
 
 # Migrations — exactly one head expected
@@ -222,7 +222,7 @@ CI runs the jobs in `.github/workflows/ci.yml` on every push and PR — `ruff` (
 | Area | Status | Evidence |
 |---|---|---|
 | Feature surface | ✅ all core modules shipped | 51 HTTP paths · 2 WebSocket routes · 20 mapped tables · 15 backend routers (recount: walk `app.routes` after `import app`) |
-| Backend suite | ✅ 999 collected, 999 passing | `pytest -q` on SQLite (10/12/2026); same suite on Postgres 16 in CI |
+| Backend suite | ✅ 1000 collected, 1000 passing | `pytest -q` on SQLite (10/12/2026); same suite on Postgres 16 in CI |
 | Client tests | 🔶 two tiers, no component tier | job `frontend` runs `bun run test:unit` over `app/tests-unit/` (pure functions); job `frontend-e2e` runs the Playwright specs in `app/tests/` against a live backend. Component behavior neither tier reaches is still hand-verified — bun's runner has no jsdom |
 | Alembic | ✅ single head `r3_authorship_fks` | `alembic heads`; `/readyz` 503s if it ever splits |
 | Type check | ✅ clean | `tsc --noEmit` |
