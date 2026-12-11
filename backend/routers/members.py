@@ -7,13 +7,15 @@ import models
 import pagination as pagination_lib
 import schemas
 from authorization import (
+    ROLE_HIERARCHY,
     Role,
+    _require_member,
     require_assignable_role,
     require_permission,
     role_in_workspace,
 )
 from database import get_db
-from dependencies import _get_workspace_or_404
+from dependencies import _get_workspace_or_404, get_current_user
 
 router = APIRouter()
 
@@ -44,6 +46,46 @@ async def list_workspace_members(
         .all()
     )
     return members
+
+
+@router.get(
+    "/workspaces/{workspace_id}/directory", response_model=list[schemas.DirectoryEntryOut]
+)
+async def list_workspace_directory(
+    workspace_id: str,
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Who can be assigned work here: a user id and a display name, nothing else.
+
+    The member list above is an admin surface (`workspace.manage_members`) that
+    also carries emails and roles. An assignee picker needs neither, and gating
+    it on ``manage_members`` left every ordinary member with an empty dropdown —
+    a bug that looked like "there is nobody to assign" (FE-11).
+
+    Guests are refused for the same reason they cannot list events: they sit
+    outside the team's working set. A non-member fails ``_require_member``.
+    """
+    _get_workspace_or_404(db, workspace_id)
+    membership = _require_member(workspace_id, current_user["id"], db)
+    role = Role(membership.role) if membership.role in [r.value for r in Role] else Role.GUEST
+    if ROLE_HIERARCHY[role] < ROLE_HIERARCHY[Role.MEMBER]:
+        raise HTTPException(status_code=403, detail="Guests cannot list the workspace directory")
+
+    rows = (
+        db.query(models.WorkspaceMembership)
+        .options(selectinload(models.WorkspaceMembership.user))
+        .filter(models.WorkspaceMembership.workspace_id == workspace_id)
+        .order_by(models.WorkspaceMembership.joined_at.asc())
+        .all()
+    )
+    return [
+        schemas.DirectoryEntryOut(
+            user_id=row.user_id,
+            display_name=row.user.display_name if row.user else row.user_id,
+        )
+        for row in rows
+    ]
 
 
 @router.patch(

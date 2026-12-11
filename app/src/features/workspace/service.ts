@@ -1,4 +1,4 @@
-import { WorkspaceMember, WorkspaceRole, WorkspaceInvite } from './types';
+import { DirectoryEntry, WorkspaceMember, WorkspaceRole, WorkspaceInvite } from './types';
 import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/workspace');
@@ -45,6 +45,16 @@ export async function getWorkspaceMembers(): Promise<WorkspaceMember[]> {
   const data = await apiRequest<{ members: Array<Record<string, unknown>> }>('/members');
   const members = data.members || [];
   return members.map((m) => mapBackendMember(m as Parameters<typeof mapBackendMember>[0]));
+}
+
+export async function getWorkspaceDirectory(): Promise<DirectoryEntry[]> {
+  const data = await apiRequest<{ directory: Array<{ user_id: string; display_name: string }> }>(
+    '/directory'
+  );
+  return (data.directory || []).map((entry) => ({
+    userId: entry.user_id,
+    displayName: entry.display_name
+  }));
 }
 
 export async function getWorkspaceInvites(): Promise<WorkspaceInvite[]> {

@@ -7,6 +7,7 @@ import { notificationKeys } from '@/features/notifications/api/queries';
 import { useWorkspace } from '@/features/workspace/hooks/use-workspace';
 import { ApiError } from '@/lib/api-client';
 import { realtimeUrl, useRealtimeSocket } from '@/lib/realtime/use-websocket';
+import { toast } from 'sonner';
 
 import { presenceKeys, presenceQueryOptions } from '../api/queries';
 import { setMyPresence } from '../api/service';
@@ -126,5 +127,23 @@ export function usePresence(): PresenceContextValue {
 /** Sets the caller's own status and settles the shared cache from the response. */
 export function useSetPresence() {
   const { report } = usePresence();
-  return useMutation({ mutationFn: setMyPresence, onSuccess: report });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setMyPresence,
+    onSuccess: report,
+    /**
+     * The menu closes the moment you click, so a failed write used to look
+     * exactly like a successful one that the dots never caught up with (FE-14).
+     * Say it out loud, then refetch so the dot shows the server's truth instead
+     * of the status that was clicked.
+     */
+    onError: (error: unknown) => {
+      toast.error(
+        error instanceof ApiError && error.status === 403
+          ? 'Guests cannot set a presence status'
+          : 'Could not update your status — the change did not stick'
+      );
+      void queryClient.invalidateQueries({ queryKey: presenceKeys.all });
+    }
+  });
 }

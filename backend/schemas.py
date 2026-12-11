@@ -135,6 +135,19 @@ class WorkspaceMemberOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class DirectoryEntryOut(BaseModel):
+    """One assignable person: enough to fill a picker, nothing more.
+
+    Deliberately narrower than :class:`WorkspaceMemberOut` — the member list is
+    an admin surface and carries emails and roles, while every member needs to
+    answer "who can take this task?". Adding fields here widens what a plain
+    member can read, so it is a decision, not an oversight.
+    """
+
+    user_id: str
+    display_name: str
+
+
 # ---------------------------------------------------------------------------
 # Event schemas
 # ---------------------------------------------------------------------------

@@ -22,6 +22,7 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { createApiClient } from '@/lib/api-client';
+import { useDebounce } from '@/hooks/use-debounce';
 
 const apiRequest = createApiClient('/api/workspace/audit-log');
 
@@ -44,6 +45,10 @@ export default function AuditLogPage() {
   const [loading, setLoading] = React.useState(true);
   const [q, setQ] = React.useState('');
   const [targetType, setTargetType] = React.useState<string>('all');
+  // One request per pause, not per keystroke, and no second one on Enter: the
+  // key handler used to call `load()` beside an effect that also fired on the
+  // same state change, so a six-letter search could cost thirteen requests.
+  const debouncedQ = useDebounce(q, 250);
 
   const load = React.useCallback(async (query: string, type: string) => {
     setLoading(true);
@@ -64,8 +69,8 @@ export default function AuditLogPage() {
   }, []);
 
   React.useEffect(() => {
-    void load(q, targetType);
-  }, [load, q, targetType]);
+    void load(debouncedQ, targetType);
+  }, [load, debouncedQ, targetType]);
 
   return (
     <PageContainer
@@ -78,9 +83,6 @@ export default function AuditLogPage() {
             placeholder='Search by label…'
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void load(q, targetType);
-            }}
             className='max-w-xs'
             aria-label='Search audit log'
           />

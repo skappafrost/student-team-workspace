@@ -21,7 +21,7 @@ import {
   SheetTitle
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { useWorkspaceMembers } from '@/features/workspace/hooks/use-workspace-members';
+import { useWorkspaceDirectory } from '@/features/workspace/hooks/use-workspace-directory';
 import { Task, TaskPriority, TaskStatus } from '../api/types';
 import { useUpdateTask } from '../hooks/use-kanban-tasks';
 import { AISummaryCard } from '@/features/ai/components/ai-summary-card';
@@ -61,7 +61,7 @@ export function TaskDetailSheet({ task, onOpenChange }: TaskDetailSheetProps) {
 
 function TaskDetailBody({ task }: { task: Task }) {
   const update = useUpdateTask();
-  const { members } = useWorkspaceMembers();
+  const { people, error: directoryError } = useWorkspaceDirectory();
 
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? '');
@@ -206,13 +206,18 @@ function TaskDetailBody({ task }: { task: Task }) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value='none'>Unassigned</SelectItem>
-                {members.map((member) => (
-                  <SelectItem key={member.id} value={member.id}>
-                    {member.name || member.email}
+                {people.map((person) => (
+                  <SelectItem key={person.userId} value={person.userId}>
+                    {person.displayName}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {directoryError ? (
+              <p className='text-muted-foreground text-xs'>
+                People couldn&apos;t be loaded, so only Unassigned is offered.
+              </p>
+            ) : null}
           </div>
 
           <div className='flex flex-col gap-1.5'>

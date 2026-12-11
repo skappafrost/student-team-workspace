@@ -2,7 +2,7 @@
 
 Backend: FastAPI on `http://localhost:8000`. Interactive docs at `/docs` (Swagger) and `/redoc`. This file is the curated teammate guide — read this first, use `/docs` for schema details.
 
-> **Accuracy:** every row below was regenerated from the live route table + `routers/` source (19/09/2026; 52 HTTP paths + 2 WebSocket routes). `backend/test_docs_contract.py` fails the build if a route appears in the app without a row here, if a row outlives its route, or if that count stops matching — so regenerate rather than hand-editing individual rows.
+> **Accuracy:** every row below was regenerated from the live route table + `routers/` source (19/09/2026; 53 HTTP paths + 2 WebSocket routes). `backend/test_docs_contract.py` fails the build if a route appears in the app without a row here, if a row outlives its route, or if that count stops matching — so regenerate rather than hand-editing individual rows.
 
 ## Auth model
 
@@ -48,6 +48,7 @@ The BFF resolves "current workspace" as the first entry of `GET /workspaces` —
 | GET, POST | `/workspaces` | List mine / create. **Ordered: `created_at` asc, ties broken by `id` asc** — bare array, unpaginated. The order is contract, not presentation: every BFF handler takes `[0]` as "the current workspace", and an unsorted `WHERE id IN (...)` answers in whatever order the plan yields (id-ascending via the primary-key index on SQLite, physical order under a PostgreSQL sequential scan), so two requests in one page load could name two different workspaces. Pinned by `test_workspace_api.py::test_list_workspaces_orders_by_created_at` (fails without the sort on SQLite) and `..._breaks_created_at_ties_by_id` (the tiebreak; load-bearing on `backend-pg`). |
 | GET, PATCH, DELETE | `/workspaces/{id}` | |
 | GET | `/workspaces/{id}/members` | Admin+; `?limit= ?offset=` |
+| GET | `/workspaces/{id}/directory` | Member+; the assignee picker's roster — `{user_id, display_name}` only. Deliberately narrower than the member list: no emails, no roles, because every member may read it while the list above is an admin surface |
 | PATCH, DELETE | `/workspaces/{id}/members/{user_id}` | Change role / remove |
 | GET, POST | `/workspaces/{id}/invites` | GET takes `?limit= ?offset=` (admin+) |
 | PATCH, DELETE | `/workspaces/{id}/invites/{invite_id}` | |
@@ -400,6 +401,7 @@ The Next.js app never calls the backend directly from the browser. `app/src/app/
 | `GET, POST /api/workspace` | `GET, POST /workspaces` |
 | `GET /api/workspace/current` | `GET /workspaces` (first entry). Status codes are the contract: 401 with no session, the backend's own status when it refuses, 503 when it is unreachable, 502 when a 200 is not the documented array, and **404 `No workspace found` only when the backend answered and the answer was an empty list** — it is no longer a synonym for "the lookup failed". |
 | `GET, PATCH, POST /api/workspace/members` | `/workspaces/{id}/members...` |
+| `GET /api/workspace/directory` | `/workspaces/{id}/directory` — the assignee picker's `{user_id, display_name}` roster |
 | `GET, POST, PATCH, DELETE /api/workspace/invites` | `/workspaces/{id}/invites...` |
 | `GET /api/workspace/audit-log` | `GET /workspaces/{id}/audit-log` (filters forwarded) |
 | `GET /api/tasks/mine` | `GET /users/me/tasks` |
@@ -577,3 +579,8 @@ Two behaviour changes to plan around:
 ### TA3-2 — ilike wildcard escaping + channels type validation
 - **Search filters now treat `%` and `_` as literal characters.** `GET /workspaces/{id}/pages?search=`, `GET /channels/{id}/messages?q=` and `GET /workspaces/{id}/audit-log?q=` previously interpolated the raw term into a `%...%` SQL LIKE pattern, so a user searching `50%` also matched `50 dollars` (wildcard `%`) and `A_B` matched `AxB` (wildcard `_`). A shared helper (`backend/query_utils.py`: `escape_like`/`contains_pattern` + `escape=LIKE_ESCAPE`) is now applied at every like/ilike site. Behavior change: searches containing `%`/`_` return exact literal matches on both SQLite and PostgreSQL; plain-text searches are unchanged (still case-insensitive).
 - **`POST /workspaces/{id}/channels` validates `type`** against the enum `general|project|private` at the schema layer — unknown types are rejected with 422 (FastAPI's standard validation error envelope) instead of being stored. Valid payloads and the `general` default are unchanged. (Covered by regression tests in `backend/test_query_escapes.py`.)
+
+### 11/12/2026 — the assignee roster, and two silences
+- **`GET /workspaces/{id}/directory`** is new: `[{user_id, display_name}]` for every member. The assignee picker used to read `/members`, which needs `workspace.manage_members`, so a plain member's dropdown was empty and the `403` behind it was swallowed twice (FE-11). This route is deliberately narrower than the member list — no emails, no roles — because every member may read it; widening the shape is a security decision, not a convenience. Guests get `403`, non-members fail the membership check, an unknown workspace is `404` rather than an empty roster.
+- **`GET /workspaces/{id}/audit-log`** is unchanged, but the page that calls it now debounces the search box by 250 ms and no longer fires on Enter (FE-15): a six-letter search was costing seven requests, one per keystroke plus one for the key.
+- **Presence writes say when they fail** (FE-14). `POST /presence/me` itself is unchanged; the picker used to close and stay silent on a `403`/`500`, which looked identical to a status nobody could see.

@@ -3,7 +3,7 @@
 > **Ngày cập nhật:** 10/12/2026 (GMT+7)
 > **Trạng thái:** 🔁 **Đã mở lại sau đóng băng.** Đóng băng 20/09/2026 đã được thay bằng hai wave remediation: `integration/resume-2` (merge vào `main` 25/11/2026) và `integration/resume-3` (merge commit `1555383`, 10/12/2026). Nhánh `fix/calendar/naive-utc-timestamps` (FE-17) lên `main` ngày 11/12/2026 = `1045814`. Audit 16/10 (`Team-workspace/.audit-20261016/REPORT.md`) là nguồn của cả hai. Nhánh đang mở cho phần audit còn lại: `fix/phase2-audit-remainder`.
 > **Repo:** `skappafrost/student-team-workspace`, public, GitHub Flow (`feat/*` + `harden/*` branches → draft PR → Skappa squash-merge)
-> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1003 passed / 70 file** (SQLite, 11/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **53 passed / 11 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **53 passed / 19 spec file** (9.6 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job + CodeQL** trên `1045814` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
+> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1009 passed / 70 file** (SQLite, 11/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **53 passed / 11 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **56 passed / 22 spec file** (9.5 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job + CodeQL** trên `1045814` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
 
 ---
 
@@ -110,7 +110,7 @@ Từ notes của anh trên gallery (`design-reference-my-notes.json`, 51 favorit
 
 > ⚠️ **Caveat khi verify bằng `git log`:** repo merge theo kiểu squash, nên **commit hash ≠ merge commit của PR**. Muốn biết PR nào đã landing, dùng `gh pr view <N> --json number,state,mergeCommit` — đừng kết luận từ `git log --oneline`. Chính hiểu nhầm này làm tài liệu cũ ghi sai trạng thái #123–#159 là "đang mở" cả tuần sau khi chúng đã merge.
 
-**Test baseline hiện tại (11/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **1003 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **53 tests / 11 file**, và `cd app && bunx playwright test --workers=1` → **53 tests / 19 spec file**. Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
+**Test baseline hiện tại (11/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **1009 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **53 tests / 11 file**, và `cd app && bunx playwright test --workers=1` → **56 tests / 22 spec file**. Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
 
 ---
 
@@ -168,7 +168,7 @@ Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **17 P
 
 ## 6. Việc tiếp theo
 
-**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-2, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-10, FE-12, FE-13, **FE-17**, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3`, nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`, wiki tree, invite token) và nhánh `fix/calendar/naive-utc-timestamps`.
+**Đã đóng sau audit 16/10** (chi tiết theo mã F/C/P/FE nằm trong `.audit-20261016/REPORT.md`): F1–F9, C1–C7, P-1, P-2, P-3, P-4, P-5, FE-1–FE-4, FE-6, FE-9, FE-10, **FE-11**, FE-12, FE-13, **FE-14**, **FE-15**, **FE-17**, FE-20, FE-21, FE-23 — qua `integration/resume-2`, `integration/resume-3`, nhánh `fix/phase2-audit-remainder` (kanban position, reply-pending, lỗi bị nuốt, redirect loop, reconnect vô hạn, Dockerfile `patches/`, wiki tree, invite token), nhánh `fix/calendar/naive-utc-timestamps` và nhánh `fix/wave-a/assignee-audit-presence`.
 
 **FE-17 — timestamp naive-UTC, sửa cả lớp chứ không một chỗ.** Ba mắt xích, mỗi cái một test:
 1. **Hiển thị**: `calendar-view.tsx` đọc `parseISO(event.start_at)` → JS hiểu timestamp không `Z` là **giờ local**, nên một event 09:00 UTC hiện 09:00 thay vì 16:00 ở VN. Nay đi qua `app/src/lib/naive-utc.ts:parseNaiveUtc`.
@@ -177,10 +177,15 @@ Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **17 P
 
 Cùng gốc rễ, đã sửa luôn 6 chỗ khác đọc timestamp API bằng `new Date(...)`: chat `timeLabel` (mỗi bubble!), `notification-card` + `notification-list` (relative "Xh ago"), `file-list`, `audit-log-page`, `deadlines-page` (bucket overdue/today/week lệch 7h), `use-search-actions` (kbar relative). Test pin: `app/tests-unit/naive-utc.test.ts` (7 ca, viết theo **instant** nên đúng ở mọi TZ), `app/tests/calendar-timezone.spec.ts` (2 ca: event naive-UTC rơi đúng ngày/giờ local; dialog ghi ra UTC), `app/tests/chat-time-label.spec.ts` (bubble hiện giờ local), và 3 ca backend trong `test_calendar_api.py`. **Mutation check**: bỏ phần sửa backend → 3 ca backend đỏ; bỏ phần sửa frontend → 2 ca Playwright đỏ.
 
+**FE-11, FE-15, FE-14 — Wave A (11/12/2026).** Ba lỗi người dùng chạm được, mỗi cái một test pin hành vi và đều đã mutation-check:
+
+- **FE-11 — Assignee rỗng với non-admin.** Gốc rễ là **sai bề mặt**, không phải thiếu dữ liệu: picker đọc `GET /workspaces/{id}/members`, route đó cần `workspace.manage_members`, nên member thường nhận `403` — và lỗi bị nuốt hai lần (hook, rồi component destructure `members` bỏ `error`). Thêm `GET /workspaces/{id}/directory` (`member+`, trả đúng `{user_id, display_name}`, **cố ý không có email/role** vì mọi member đọc được; guest `403`, workspace lạ `404` chứ không phải roster rỗng), BFF `/api/workspace/directory`, hook `useWorkspaceDirectory()`, và picker giờ nói "People couldn't be loaded…" thay vì im lặng. Test: 6 ca `test_workspace_directory_api.py` + `kanban-assignee.spec.ts` (member thường chọn được owner và **PATCH lưu thật** — đọc lại qua `GET /projects/{id}/tasks`, vì `GET /tasks/{id}` không tồn tại, trả 405).
+- **FE-15 — audit-log search bắn mỗi keystroke.** Effect chạy trên mọi thay đổi `q`, và handler `Enter` gọi thêm `load()` → 6 ký tự = 7 request. Nay `useDebounce(q, 250)` và bỏ handler Enter. Test: `audit-log-search.spec.ts` đếm request ở **BFF** (chỗ browser thật sự gọi): 6 ký tự → ≤1 request, Enter không thêm request nào.
+- **FE-14 — đổi presence status fail im lặng.** Menu đóng ngay khi bấm nên `403`/`500` trông y như thành công mà dot không đổi. `useSetPresence` có `onError` → toast + `invalidateQueries(presence)` để dot quay về sự thật của server. Test: `presence-status-error.spec.ts` chặn `POST /api/presence/me` → thấy toast.
+
 **Còn mở, đã kiểm lại trong code ngày 11/12/2026:**
 - **P-6** — CSP `connect-src` vẫn pin `http://localhost:8000` (`next.config.ts:43`); LAN vẫn phải đi qua BFF. Cần quyết same-origin hay mở host.
-- **FE-11** — dropdown Assignee vẫn rỗng với non-admin: `GET /workspaces/{id}/members` yêu cầu `workspace.manage_members`. Cần endpoint directory riêng (kèm cập nhật `test_docs_contract` và `docs/API.md`).
-- **FE-14, FE-15, FE-18, FE-19, FE-22, FE-24** — đã grep lại từng dòng ngày 11/12, tất cả **còn nguyên**: `use-presence.tsx:129` chỉ có `onSuccess`; `audit-log-page` vẫn `onKeyDown` Enter gọi thẳng, không `useDebounce`; `ai-search.tsx:111` còn `onSelect={() => {}}`; `page-history-sheet` không reset `selected` khi đổi page; `wiki-page.tsx:65` dep là `.length`; `dashboard/layout.tsx:88` còn `devUser`.
+- **FE-18, FE-19, FE-22, FE-24** — đã grep lại từng dòng ngày 11/12, tất cả **còn nguyên**: `ai-search.tsx:111` còn `onSelect={() => {}}`; `page-history-sheet` không reset `selected` khi đổi page; `wiki-page.tsx:65` dep là `.length`; `dashboard/layout.tsx:88` còn `devUser`.
 - **Typegen gate phụ thuộc `requirements.txt` trôi nổi** — cùng một cây có thể đỏ ngày mai khi PyPI ra bản mới (`pydantic`, `fastapi`). Cần pin trần version.
 - **Dependabot** — #193 (TypeScript 7) và #194 (react-table 9) là major, mỗi cái một PR riêng; #85/#190–#192 chạy full suite rồi merge.
 

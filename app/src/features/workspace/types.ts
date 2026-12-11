@@ -18,6 +18,16 @@ export interface WorkspaceMember {
   avatar?: string;
 }
 
+/**
+ * One assignable person, as `GET /workspaces/{id}/directory` answers.
+ * The backend keeps this narrower than the member list on purpose: no email,
+ * no role, because every member may read it (FE-11).
+ */
+export interface DirectoryEntry {
+  userId: string;
+  displayName: string;
+}
+
 export interface WorkspaceInvite {
   id: string;
   email: string;
