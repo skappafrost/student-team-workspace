@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { localInputToNaiveUtc } from '@/lib/naive-utc';
 import {
   Dialog,
   DialogContent,
@@ -82,8 +83,11 @@ export function CreateEventDialog({ onSubmit, isSubmitting, children }: CreateEv
       await onSubmit({
         title: value.title,
         description: value.description || undefined,
-        start_at: value.start_at,
-        end_at: value.end_at || undefined,
+        // `datetime-local` reports the user's wall clock; the API stores naive
+        // UTC. Without this conversion a 16:00 meeting in Vietnam is persisted
+        // as 16:00 UTC and comes back as 23:00.
+        start_at: localInputToNaiveUtc(value.start_at),
+        end_at: value.end_at ? localInputToNaiveUtc(value.end_at) : undefined,
         all_day: value.all_day,
         event_type: value.event_type,
         recurrence: value.recurrence

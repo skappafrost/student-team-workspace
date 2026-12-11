@@ -5,6 +5,7 @@ import * as React from 'react';
 import PageContainer from '@/components/layout/page-container';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 import {
   Select,
   SelectContent,
@@ -132,7 +133,7 @@ export default function AuditLogPage() {
               entries.map((entry) => (
                 <TableRow key={entry.id}>
                   <TableCell className='whitespace-nowrap'>
-                    {new Date(entry.created_at).toLocaleString()}
+                    {parseNaiveUtc(entry.created_at).toLocaleString()}
                   </TableCell>
                   <TableCell>{entry.actor_name}</TableCell>
                   <TableCell>{entry.verb}</TableCell>

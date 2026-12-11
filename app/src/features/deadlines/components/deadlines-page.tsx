@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +21,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function bucketOf(task: MyTask, now: Date): DueBucket {
   if (!task.due_at) return 'none';
-  const due = new Date(task.due_at);
+  const due = parseNaiveUtc(task.due_at);
   const todayEnd = new Date(now);
   todayEnd.setHours(23, 59, 59, 999);
   const weekEnd = new Date(todayEnd.getTime() + 7 * DAY_MS);

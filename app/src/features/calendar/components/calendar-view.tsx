@@ -15,7 +15,8 @@ import { CalendarEvent } from '../api/types';
 
 // react-day-picker is the preferred calendar library per project guidelines.
 import { DayPicker, getDefaultClassNames } from 'react-day-picker';
-import { format, parseISO, isSameDay } from 'date-fns';
+import { format, isSameDay } from 'date-fns';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 import { cn } from '@/lib/utils';
 import { CreateEventDialog } from './create-event-dialog';
 
@@ -57,7 +58,7 @@ export function CalendarView({
   const eventsByDate = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const event of events) {
-      const date = parseISO(event.start_at);
+      const date = parseNaiveUtc(event.start_at);
       const key = format(date, 'yyyy-MM-dd');
       const existing = map.get(key) ?? [];
       existing.push(event);
@@ -239,7 +240,7 @@ function EventChip({ event }: { event: CalendarEvent }) {
 }
 
 function EventCard({ event }: { event: CalendarEvent }) {
-  const start = parseISO(event.start_at);
+  const start = parseNaiveUtc(event.start_at);
   return (
     <div className='rounded-lg border bg-card p-3 text-sm shadow-sm'>
       <div className='flex items-start justify-between gap-2'>

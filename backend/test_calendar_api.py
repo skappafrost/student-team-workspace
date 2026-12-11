@@ -220,3 +220,66 @@ def test_guest_cannot_view_or_modify_events(client, db_session):
     assert client.get(f"/workspaces/{ws['id']}/events").status_code == 403
     assert client.patch(f"/events/{event['id']}", json={"title": "x"}).status_code == 403
     assert client.delete(f"/events/{event['id']}").status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# FE-17: timestamps cross the boundary as naive UTC
+#
+# The schema stores naive UTC (docs/API.md). A client in UTC+7 legitimately
+# sends `16:00+07:00`, which is 09:00 UTC — the same instant, different spelling.
+# Persisting the offset verbatim, or stripping it without converting, shifts the
+# event by seven hours in both directions.
+# ---------------------------------------------------------------------------
+
+
+def test_aware_create_is_stored_as_naive_utc(client):
+    ws = create_workspace(client, "owner")
+
+    resp = create_event(
+        client,
+        ws["id"],
+        start_at="2026-08-28T16:00:00+07:00",
+        end_at="2026-08-28T17:00:00+07:00",
+    )
+    assert resp.status_code == 201, resp.text
+
+    body = resp.json()
+    assert body["start_at"] == "2026-08-28T09:00:00"
+    assert body["end_at"] == "2026-08-28T10:00:00"
+
+
+def test_aware_update_is_stored_as_naive_utc(client):
+    ws = create_workspace(client, "owner")
+    event = create_event(client, ws["id"]).json()
+
+    resp = client.patch(
+        f"/events/{event['id']}",
+        json={"start_at": "2026-08-29T16:30:00+07:00"},
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["start_at"] == "2026-08-29T09:30:00"
+
+
+def test_range_bounds_with_offset_filter_by_instant_not_by_wall_clock(client):
+    """08:00–11:00 UTC written as +07:00 must still contain the 09:00 UTC event.
+
+    Stripping the offset (the old behaviour) would read the bounds as 15:00–18:00
+    and drop the event, which is how a UTC+7 client saw the previous day's
+    meetings disappear from the month view.
+    """
+    ws = create_workspace(client, "owner")
+    create_event(
+        client,
+        ws["id"],
+        title="Inside",
+        start_at="2026-08-28T09:00:00",
+        end_at="2026-08-28T10:00:00",
+    )
+
+    resp = client.get(
+        f"/workspaces/{ws['id']}/events"
+        "?start=2026-08-28T15:00:00%2B07:00&end=2026-08-28T18:00:00%2B07:00"
+    )
+    assert resp.status_code == 200, resp.text
+    titles = [e["title"] for e in resp.json()]
+    assert titles == ["Inside"]

@@ -107,7 +107,7 @@ stw/
 │   │   ├── components/themes/  # theme selector, mode toggle, font config
 │   │   ├── styles/themes/      # 11 theme token sheets (OKLCH)
 │   │   └── lib/                # api-client, server-workspace, i18n, query-client
-│   ├── tests/                  # 4 Playwright specs + shared seeding helpers (CI `frontend-e2e`)
+│   ├── tests/                  # 19 Playwright specs + shared seeding helpers (CI `frontend-e2e`)
 │   ├── scripts/                # cleanup.js, gen-api.mjs
 │   ├── design-references/      # Zero Native Design Rule adaptation ledger
 │   └── qa-evidence/            # UI screenshots (policy-governed)
@@ -120,7 +120,7 @@ stw/
 │   ├── ws.py                   # in-process room manager
 │   ├── services.py             # notify() + log_activity() entry points
 │   ├── rate_limit.py           # sliding-window limiter + middleware
-│   └── test_*.py               # 70 test files · 1000 tests
+│   └── test_*.py               # 70 test files · 1003 tests
 ├── scripts/demo-packs/         # CI-validated demo data
 ├── docs/                       # API reference, contributing, release checklist
 ├── .github/workflows/ci.yml    # CI jobs — see § Testing
@@ -174,7 +174,7 @@ bun run dev:webpack            # → http://localhost:3000
 ## Testing
 
 ```bash
-# Backend — 1000 tests, runs identically on SQLite and PostgreSQL
+# Backend — 1003 tests, runs identically on SQLite and PostgreSQL
 cd backend && ./.venv/Scripts/python -m pytest -q
 
 # Migrations — exactly one head expected

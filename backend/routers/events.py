@@ -76,8 +76,8 @@ async def create_event(
         created_by=current_user["id"],
         title=payload.title,
         description=payload.description,
-        start_at=payload.start_at,
-        end_at=payload.end_at,
+        start_at=_naive_utc(payload.start_at),
+        end_at=_naive_utc(payload.end_at) if payload.end_at is not None else None,
         all_day=payload.all_day,
         event_type=payload.event_type,
         recurrence=payload.recurrence,
@@ -322,12 +322,17 @@ async def list_workspace_events(
     start_dt = end_dt = None
     if start:
         try:
-            start_dt = datetime.fromisoformat(start).replace(tzinfo=None)
+            # Convert, don't strip: `datetime.fromisoformat("…T00:00:00Z")` is
+            # aware, and `.replace(tzinfo=None)` would drop the offset instead of
+            # honouring it — the range then starts 7 hours early for a UTC+7
+            # client (FE-17). `_naive_utc` keeps the instant and drops only the
+            # tzinfo, matching what the columns store.
+            start_dt = _naive_utc(datetime.fromisoformat(start))
         except ValueError:
             raise HTTPException(status_code=422, detail="Invalid start date format") from None
     if end:
         try:
-            end_dt = datetime.fromisoformat(end).replace(tzinfo=None)
+            end_dt = _naive_utc(datetime.fromisoformat(end))
         except ValueError:
             raise HTTPException(status_code=422, detail="Invalid end date format") from None
 
@@ -403,9 +408,9 @@ async def update_event(
     if payload.description is not None:
         event.description = payload.description
     if payload.start_at is not None:
-        event.start_at = payload.start_at
+        event.start_at = _naive_utc(payload.start_at)
     if payload.end_at is not None:
-        event.end_at = payload.end_at
+        event.end_at = _naive_utc(payload.end_at)
     if payload.all_day is not None:
         event.all_day = payload.all_day
     if payload.event_type is not None:

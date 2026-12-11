@@ -19,9 +19,10 @@ import {
 import { notificationKeys, notificationsQueryOptions } from '../api/queries';
 import { markAllNotificationsAsRead, markNotificationAsRead } from '../api/service';
 import { Notification as NotificationType, NotificationStatus } from '../api/types';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 
 const formatDate = (date: string | Date): string => {
-  const d = new Date(date);
+  const d = typeof date === 'string' ? parseNaiveUtc(date) : date;
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
   const diffMins = Math.floor(diffMs / (1000 * 60));

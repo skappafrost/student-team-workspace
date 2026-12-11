@@ -24,9 +24,10 @@ import { FileRecord } from '../api/types';
 import { formatSize } from '../api/service';
 import { filesQueryOptions, useDeleteFile, useDownloadFile } from '../api/queries';
 import { ShareFileDialog } from './share-file-dialog';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleString();
+  return parseNaiveUtc(iso).toLocaleString();
 }
 
 export function FileList() {

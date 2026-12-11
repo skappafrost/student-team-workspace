@@ -6,6 +6,7 @@ import { Icons } from '@/components/icons';
 import { getMyTasks } from '@/features/deadlines/service';
 import { getProjects } from '@/features/projects/service';
 import { searchPages } from '@/features/wiki/api/service';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 
 export const SEARCH_CAP = 20;
 
@@ -15,7 +16,8 @@ const EMPTY_RESULTS: { actions: Action[]; capped: boolean } = { actions: [], cap
 
 const relativeTime = (iso?: string): string => {
   if (!iso) return '';
-  const diff = Date.now() - new Date(iso).getTime();
+  const then = parseNaiveUtc(iso);
+  const diff = Date.now() - then.getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return 'just now';
   if (mins < 60) return `${mins}m ago`;
@@ -23,7 +25,7 @@ const relativeTime = (iso?: string): string => {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return then.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 };
 
 /**

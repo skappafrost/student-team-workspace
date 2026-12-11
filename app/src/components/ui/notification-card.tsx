@@ -3,6 +3,7 @@
 import type { FC } from 'react';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { parseNaiveUtc } from '@/lib/naive-utc';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';
 export type ActionType = 'redirect' | 'api_call' | 'workflow' | 'modal';
@@ -30,7 +31,7 @@ export interface NotificationCardProps {
 }
 
 const formatDate = (date: string | Date): string => {
-  const d = new Date(date);
+  const d = typeof date === 'string' ? parseNaiveUtc(date) : date;
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
   const diffMins = Math.floor(diffMs / (1000 * 60));
