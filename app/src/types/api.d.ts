@@ -460,6 +460,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspace_id}/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Workspace Directory
+         * @description Who can be assigned work here: a user id and a display name, nothing else.
+         *
+         *     The member list above is an admin surface (`workspace.manage_members`) that
+         *     also carries emails and roles. An assignee picker needs neither, and gating
+         *     it on ``manage_members`` left every ordinary member with an empty dropdown —
+         *     a bug that looked like "there is nobody to assign" (FE-11).
+         *
+         *     Guests are refused for the same reason they cannot list events: they sit
+         *     outside the team's working set. A non-member fails ``_require_member``.
+         */
+        get: operations["list_workspace_directory_workspaces__workspace_id__directory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspace_id}/members/{user_id}": {
         parameters: {
             query?: never;
@@ -1447,6 +1475,21 @@ export interface components {
         DeleteAccountIn: {
             /** Password */
             password: string;
+        };
+        /**
+         * DirectoryEntryOut
+         * @description One assignable person: enough to fill a picker, nothing more.
+         *
+         *     Deliberately narrower than :class:`WorkspaceMemberOut` — the member list is
+         *     an admin surface and carries emails and roles, while every member needs to
+         *     answer "who can take this task?". Adding fields here widens what a plain
+         *     member can read, so it is a decision, not an oversight.
+         */
+        DirectoryEntryOut: {
+            /** User Id */
+            user_id: string;
+            /** Display Name */
+            display_name: string;
         };
         /** EventCreate */
         EventCreate: {
@@ -2907,6 +2950,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceMemberOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workspace_directory_workspaces__workspace_id__directory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryEntryOut"][];
                 };
             };
             /** @description Validation Error */
