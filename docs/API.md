@@ -140,7 +140,7 @@ Three details about these two routes that will bite a client:
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/ai/search?q=&scope=` | Semantic search; `scope` default `tasks,pages,messages` |
+| GET | `/ai/search?q=&scope=` | Keyword search; `scope` default `tasks,pages,messages`. Each result carries `kind`, `id`, `title`, `snippet`, `workspace_id`, `score`, and — for tasks — `project_id`, so a client can open the board and the task instead of the kanban landing page |
 | POST | `/ai/summarize` | Body `{kind: task\|page\|channel, ref_id}`; 422 on other kinds |
 
 ### Health
@@ -584,3 +584,8 @@ Two behaviour changes to plan around:
 - **`GET /workspaces/{id}/directory`** is new: `[{user_id, display_name}]` for every member. The assignee picker used to read `/members`, which needs `workspace.manage_members`, so a plain member's dropdown was empty and the `403` behind it was swallowed twice (FE-11). This route is deliberately narrower than the member list — no emails, no roles — because every member may read it; widening the shape is a security decision, not a convenience. Guests get `403`, non-members fail the membership check, an unknown workspace is `404` rather than an empty roster.
 - **`GET /workspaces/{id}/audit-log`** is unchanged, but the page that calls it now debounces the search box by 250 ms and no longer fires on Enter (FE-15): a six-letter search was costing seven requests, one per keystroke plus one for the key.
 - **Presence writes say when they fail** (FE-14). `POST /presence/me` itself is unchanged; the picker used to close and stay silent on a `403`/`500`, which looked identical to a status nobody could see.
+
+### 11/12/2026 (Wave B) — search results that can be opened, and a dev bypass that stops lying
+- **`GET /ai/search` returns `project_id` on task results.** It is the only way a client can turn a hit into `/dashboard/kanban?project=<pid>&task=<tid>`; without it every task result linked to the board and dropped the id it was given. `GET` is unchanged otherwise — same fields, same scoring, no new query parameters.
+- **`?task=` and `?project=` on the kanban page, `?page=` on the wiki page.** These are client routes, listed here because they are now part of how a search result is addressed: kbar and AI search hand out URLs, and the pages honour them.
+- **The dashboard no longer invents `dev_1`.** The development-only fake user is behind `STW_DEV_FAKE_USER=1`; without it a cookie the backend rejects lands on `/auth/sign-in?expired=1`, which is what a production user gets. Nothing about the API changed — this is the app's server layout.

@@ -151,6 +151,25 @@ def test_search_tasks_pages_messages_ranked(client):
     assert kinds == {"task", "page", "message"}
 
 
+def test_task_results_carry_their_project_id(client):
+    """A client can only deep-link a task if the search says which board it is on.
+
+    Without this field every task hit could only link to the kanban landing page,
+    dropping the id it was given (FE-18).
+    """
+    ws = create_workspace(client, "owner")
+    project = create_project(client, ws["id"])
+    create_task(client, project["id"], "Deep link me", "keyword zzdeeplink")
+
+    as_user(client, "owner")
+    resp = client.get("/ai/search", params={"q": "zzdeeplink", "scope": "tasks"})
+    assert resp.status_code == 200
+    results = resp.json()["results"]
+    assert len(results) == 1
+    assert results[0]["kind"] == "task"
+    assert results[0]["project_id"] == project["id"]
+
+
 def test_search_respects_workspace_membership(client):
     ws = create_workspace(client, "owner")
     project = create_project(client, ws["id"])

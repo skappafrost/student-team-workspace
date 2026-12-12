@@ -33,6 +33,9 @@ export default function KanbanViewPage() {
   const [selectedProjectId, setSelectedProjectId] = useQueryState('project', {
     defaultValue: ''
   });
+  // `?task=` opens the task a search result named. Without it, clicking a task in
+  // kbar or AI search dumped you on the board with nothing selected (FE-18).
+  const [openTaskId] = useQueryState('task', { defaultValue: '' });
 
   return (
     <PageContainer
@@ -51,7 +54,11 @@ export default function KanbanViewPage() {
       }
     >
       {selectedProjectId ? (
-        <KanbanBoard key={selectedProjectId} projectId={selectedProjectId} />
+        <KanbanBoard
+          key={`${selectedProjectId}:${openTaskId}`}
+          projectId={selectedProjectId}
+          openTaskId={openTaskId || null}
+        />
       ) : (
         <EmptyState projects={projects} isLoading={isLoading} onSelect={setSelectedProjectId} />
       )}

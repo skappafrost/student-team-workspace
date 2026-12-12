@@ -80,7 +80,8 @@ export function useSearchActions(routerPush: (url: string) => void) {
           section: 'Tasks',
           subtitle: `${t.project_name} · ${relativeTime(t.updated_at)}`,
           icon: React.createElement(Icons.kanban, { className: 'h-4 w-4' }),
-          perform: () => pushRef.current('/dashboard/kanban')
+          perform: () =>
+            pushRef.current(`/dashboard/kanban?project=${t.project_id}&task=${t.id}`)
         }));
       const projectActions: Action[] = projects
         .filter((p) => p.name.toLowerCase().includes(lower))
@@ -100,7 +101,7 @@ export function useSearchActions(routerPush: (url: string) => void) {
         section: 'Wiki',
         subtitle: 'Wiki page',
         icon: React.createElement(Icons.page, { className: 'h-4 w-4' }),
-        perform: () => pushRef.current('/dashboard/wiki')
+        perform: () => pushRef.current(`/dashboard/wiki?page=${p.id}`)
       }));
 
       const all = [...taskActions, ...projectActions, ...pageActions];

@@ -175,6 +175,9 @@ class SearchResult:
     snippet: str
     workspace_id: str
     score: float
+    #: Set for tasks: the board a result belongs to. Without it a client can only
+    #: link to the kanban landing page and drop the id it was given (FE-18).
+    project_id: str | None = None
 
 
 def _score(query: str, title: str, content: str | None) -> float:
@@ -239,6 +242,7 @@ def search_workspace(
                         snippet=(task.description or "")[:200],
                         workspace_id=task.project.workspace_id,
                         score=score,
+                        project_id=task.project_id,
                     )
                 )
 

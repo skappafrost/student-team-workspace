@@ -13,6 +13,7 @@
  */
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
   Command,
@@ -49,6 +50,32 @@ const KIND_LABEL: Record<string, string> = {
 export function AISearch({ open, onOpenChange }: AISearchProps) {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 250);
+  const router = useRouter();
+
+  /**
+   * Every result row used to run `() => {}` — the palette listed hits and then
+   * ignored the click (FE-18). A task needs its board, which is why the search
+   * response now carries `project_id`; a page is addressed by `?page=`; a
+   * message has no per-message route, so its channel page is the honest target.
+   */
+  const openResult = (item: { kind: string; id: string; project_id?: string | null }) => {
+    if (item.kind === 'task') {
+      const project = item.project_id;
+      router.push(
+        project
+          ? `/dashboard/kanban?project=${project}&task=${item.id}`
+          : '/dashboard/kanban'
+      );
+    } else if (item.kind === 'page') {
+      router.push(`/dashboard/wiki?page=${item.id}`);
+    } else if (item.kind === 'message') {
+      router.push('/dashboard/chat');
+    } else {
+      // An unknown kind navigates nowhere rather than somewhere plausible.
+      return;
+    }
+    onOpenChange(false);
+  };
 
   const searchQuery = useQuery({
     ...aiSearchQueryOptions(debouncedQuery),
@@ -108,7 +135,7 @@ export function AISearch({ open, onOpenChange }: AISearchProps) {
                     <CommandItem
                       key={`${item.kind}-${item.id}`}
                       value={`${item.kind}-${item.id}`}
-                      onSelect={() => {}}
+                      onSelect={() => openResult(item)}
                       className='flex flex-col items-start gap-1 py-2'
                     >
                       <div className='flex w-full items-center gap-2'>

@@ -84,10 +84,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const user = await getCurrentUser();
   if (!user) {
-    if (process.env.NODE_ENV === 'development') {
+    /**
+     * The fake-user bypass used to fire on `NODE_ENV=development` alone, and it
+     * invented `dev_1` — an id that exists in no database. Messages composed
+     * while it was on were attributed to that id, and no presence row could ever
+     * match it, so the app quietly lied about who you were (FE-24).
+     *
+     * It is now opt-in (`STW_DEV_FAKE_USER=1`), which keeps the one legitimate
+     * use — clicking through the UI with no backend running — while the default
+     * dev experience is the real sign-in, i.e. the thing users actually get.
+     */
+    if (process.env.NODE_ENV === 'development' && process.env.STW_DEV_FAKE_USER === '1') {
       const devUser: SessionUser = {
         id: 'dev_1',
-        name: 'Dev User',
+        name: 'Dev User (fake — no session)',
         email: 'dev@example.com',
         role: 'admin'
       };

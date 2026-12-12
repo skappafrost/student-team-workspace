@@ -67,7 +67,7 @@ export function PageViewer({ page, isLoading, onSelectPage }: PageViewerProps) {
             <CardTitle className='text-base sm:text-lg'>{page.title}</CardTitle>
             <CardDescription>Slug: {page.slug}</CardDescription>
           </div>
-          <PageHistorySheet page={page} />
+          <PageHistorySheet key={page.id} page={page} />
         </div>
       </CardHeader>
       <ScrollArea className='flex-1'>

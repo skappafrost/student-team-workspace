@@ -40,7 +40,14 @@ function buildColumns(tasks: Task[] | undefined): Record<TaskStatus, Task[]> {
   return columns;
 }
 
-export function KanbanBoard({ projectId }: { projectId: string }) {
+export function KanbanBoard({
+  projectId,
+  openTaskId
+}: {
+  projectId: string;
+  /** `?task=` — a search result opens the task it named instead of the board. */
+  openTaskId?: string | null;
+}) {
   const queryClient = useQueryClient();
   const { data: tasksData, isLoading } = useQuery(tasksQueryOptions(projectId));
   // Stable reference: `?? []` inline creates a new array every render, which
@@ -75,7 +82,7 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
   });
 
   const [columns, setColumns] = useState<Record<TaskStatus, Task[]>>(buildColumns(tasks));
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(openTaskId ?? null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Keep local columns in sync with server data when switching projects or refetching.

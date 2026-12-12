@@ -107,7 +107,7 @@ stw/
 │   │   ├── components/themes/  # theme selector, mode toggle, font config
 │   │   ├── styles/themes/      # 11 theme token sheets (OKLCH)
 │   │   └── lib/                # api-client, server-workspace, i18n, query-client
-│   ├── tests/                  # 22 Playwright specs + shared seeding helpers (CI `frontend-e2e`)
+│   ├── tests/                  # 25 Playwright specs + shared seeding helpers (CI `frontend-e2e`)
 │   ├── scripts/                # cleanup.js, gen-api.mjs
 │   ├── design-references/      # Zero Native Design Rule adaptation ledger
 │   └── qa-evidence/            # UI screenshots (policy-governed)
@@ -120,7 +120,7 @@ stw/
 │   ├── ws.py                   # in-process room manager
 │   ├── services.py             # notify() + log_activity() entry points
 │   ├── rate_limit.py           # sliding-window limiter + middleware
-│   └── test_*.py               # 70 test files · 1009 tests
+│   └── test_*.py               # 70 test files · 1010 tests
 ├── scripts/demo-packs/         # CI-validated demo data
 ├── docs/                       # API reference, contributing, release checklist
 ├── .github/workflows/ci.yml    # CI jobs — see § Testing
@@ -174,7 +174,7 @@ bun run dev:webpack            # → http://localhost:3000
 ## Testing
 
 ```bash
-# Backend — 1009 tests, runs identically on SQLite and PostgreSQL
+# Backend — 1010 tests, runs identically on SQLite and PostgreSQL
 cd backend && ./.venv/Scripts/python -m pytest -q
 
 # Migrations — exactly one head expected
@@ -272,6 +272,7 @@ Enforcement, not aspiration:
 - **WebSocket cookie host rule** — the browser opens the WS against `NEXT_PUBLIC_API_URL` with the `session_token` cookie; that host must equal the page host (`localhost:3000` + `localhost:8000` works; `127.0.0.1` serves REST fine but realtime silently never connects).
 - **AI assist runs its deterministic offline fallback** — no LLM provider is wired yet; the provider interface is in place.
 - **Search is `ilike`-based** — fine at current scale, not indexed.
+- **The dashboard no longer invents a dev user** — without a session you are sent to sign-in, which is what real users get. To click through the UI with no backend, set `STW_DEV_FAKE_USER=1`; that invented `dev_1` exists in no database, so anything you write while it is on is attributed to an id nobody can resolve (FE-24).
 
 ## Dev shortcuts
 

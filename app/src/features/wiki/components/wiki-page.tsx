@@ -14,7 +14,8 @@
  *   (https://tanstack.com/query/latest)
  */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { useQueryState } from 'nuqs';
 import { useQuery } from '@tanstack/react-query';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
@@ -38,9 +39,13 @@ import {
 } from '../api/queries';
 import { WikiSidebar } from './wiki-sidebar';
 import { PageViewer } from './page-viewer';
+import { resolveSelectedPageId } from '../lib/selection';
 
 export default function WikiPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // `?page=<id>` makes a wiki page linkable: kbar and AI search hand out a URL
+  // instead of the landing page, and the URL survives a reload (FE-18).
+  const [pageParam] = useQueryState('page', { defaultValue: '' });
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 250);
 
@@ -59,10 +64,11 @@ export default function WikiPage() {
   const listQuery = isSearching ? searchPagesQuery : pagesQuery;
   const isLoading = listQuery.isLoading;
 
-  const selectedPageId = useMemo(() => {
-    if (selectedId) return selectedId;
-    return displayedPages[0]?.id ?? null;
-  }, [selectedId, displayedPages.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const selectedPageId = resolveSelectedPageId({
+    clickedId: selectedId,
+    urlId: pageParam || null,
+    pages: displayedPages
+  });
 
   const pageQuery = useQuery(pageQueryOptions(selectedPageId));
 

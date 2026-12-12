@@ -71,6 +71,7 @@ async def ai_search(
                 "title": r.title,
                 "snippet": r.snippet,
                 "workspace_id": r.workspace_id,
+                "project_id": r.project_id,
                 "score": r.score,
             }
             for r in results

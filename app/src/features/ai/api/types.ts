@@ -15,6 +15,8 @@ export interface AISearchResult {
   title: string;
   snippet: string;
   workspace_id: string;
+  /** Tasks only: the board the result belongs to, so a click can deep-link. */
+  project_id?: string | null;
   score: number;
 }
 
