@@ -1,7 +1,7 @@
 # STW Release Checklist
 
 > **Scope:** Local-first release. Cloud deployment is intentionally out of scope for now.
-> **Updated:** 2026-12-10
+> **Updated:** 2026-12-11 (release v1.0.0 — see §6)
 > **Verified on:** `pytest -q` **1014 passed / 70 file** (SQLite) · `bun run typecheck` clean · `bun test tests-unit` **62 passed** · `alembic heads` = 1 (`r3_authorship_fks`) · `ruff check .` from `backend/` clean · `next build` exit 0. Re-run these before quoting the line — every number in this repo's docs went stale once already by staying literal.
 
 ---
@@ -156,3 +156,39 @@ Required evidence per task type:
 - [ ] Register and login flows complete successfully (`cd app && node e2e-auth-flow.mjs`).
 - [ ] `bun run typecheck`, `bunx oxlint --deny-warnings src`, `bun run test:unit` and `bun run build` pass; backend `python -m pytest -q` fully green (re-run, don't quote a stored count); `bunx playwright test` green.
 - [ ] No secrets committed in docs or `.env` files.
+
+---
+
+## 6. Release record — `v1.0.0` (local-first, 11/12/2026)
+
+Scope: **local-first only**; cloud deployment stays out of scope (§Scope). Tag `v1.0.0` points at the commit that added this section.
+
+Every gate below was run on this machine, in this order. That is why §5 says "re-run, don't quote a stored count".
+
+| Gate | Result |
+|---|---|
+| `alembic heads` | `r3_authorship_fks (head)` — exactly one head |
+| `alembic upgrade head` on an empty SQLite | 21 tables; `alembic_version = r3_authorship_fks` |
+| `GET /readyz` against a running uvicorn | `200 {"status":"ok","db":true,"schema_current":true,"alembic_applied":["r3_authorship_fks"]}` |
+| `node app/e2e-auth-flow.mjs` (register → login → logout → guard) | **13/13** steps |
+| `bunx playwright test tests/realtime-delivery.spec.ts` (what `make realtime` runs; `make` is not installed on this PC) | 2 passed |
+| `bun run typecheck` · `bunx oxlint --deny-warnings src tests-unit` | clean · 0 warnings |
+| `bun test tests-unit` | 62 passed / 13 files |
+| `bun run build` | exit 0 |
+| `python -m pytest -q` | **1014 passed / 70 files** (12m51s) |
+| `bunx playwright test --workers=1` | **65 passed / 28 specs** (12.4m) |
+| Secrets scan over tracked files (`sk-`, `ghp_`, `AKIA`, private keys, `.env`) | clean — only the `password123` test fixtures appear, and only `backend/.env.example` is tracked |
+
+### What the check found on the way
+
+A release note that says "all green" without saying what was broken during the check is a worse record than one that does. Three real findings, all fixed before the tag:
+
+1. **The server would not boot.** `JWT_SECRET_KEY` was unset while `ENVIRONMENT` was unset (which means production), so `_require_production_jwt_secret()` refused to start: "Cấu hình không an toàn: JWT_SECRET_KEY vẫn là giá trị mặc định". Fixed by generating a 64-character secret into `backend/.env` (gitignored). The guard stays — a default JWT secret is a token-forgery hole, and this is the guard finding it.
+2. **`/readyz` answered 503** with `db: true, schema_current: false, alembic_applied: []`. The dev database had tables but no `alembic_version` — the `create_all` state described in §4. Repaired with the documented `manage.py stamp` (file backed up first), after which `alembic upgrade head` was a no-op and `/readyz` returned 200. `/health` was 200 the whole time, which is exactly why §5 asks for `/readyz`.
+3. **The auth form leaked credentials into the URL.** Clicking Sign up before hydration submits the form natively; as a GET that produced `/auth/sign-up?email=…&password=…`, which reaches browser history, the `Referer` of any outbound click and every proxy log. `AuthForm` now declares `method='post'`, so the same pre-hydration submit keeps the values in the body, and `app/tests/auth-form-hardening.spec.ts` pins the attribute on both auth pages (mutation-checked: removing `method='post'` turns both cases red).
+
+The auth walk-through itself had drifted from the product (onboarding now sits between sign-up and the dashboard, the default locale is Vietnamese, and typing before hydration is discarded). Those were harness fixes, not product findings; they are in the script with the reason beside each.
+
+### Limitations carried into this release
+
+Unchanged and deliberate: single-process realtime (§2 #3), the WS cookie host rule (§2 #1), Turbopack broken on this PC (§2 #4), AI assist running its offline fallback, `ilike` search, and the development fake user behind `STW_DEV_FAKE_USER=1`. Dependency versions are pinned (`backend/requirements.txt`, `app/bun.lock`); the two open Dependabot majors (TypeScript 7, react-table 9) are deferred to after this tag on purpose.

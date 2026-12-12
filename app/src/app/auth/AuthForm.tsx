@@ -109,6 +109,16 @@ export function AuthForm({
       </CardHeader>
       <CardContent>
         <form
+          /**
+           * `method='post'` is not decoration. React attaches `onSubmit` only
+           * after hydration; a click in the window before that submits the form
+           * natively, and a GET submit puts the values in the URL — the auth
+           * e2e caught exactly that: `/auth/sign-up?email=…&password=…`
+           * (release check, 11/12/2026). A password in the address bar reaches
+           * history, the `Referer` of any outbound link and every proxy log.
+           * With POST the same pre-hydration submit keeps the values in the body.
+           */
+          method='post'
           onSubmit={(e) => {
             e.preventDefault();
             e.stopPropagation();
