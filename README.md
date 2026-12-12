@@ -276,6 +276,44 @@ Enforcement, not aspiration:
 - **Postgres pool is 10 + 20 overflow, 30s timeout, `pool_pre_ping`** (`backend/database.py`). SQLAlchemy's defaults were 5 + 10, i.e. fifteen concurrent DB-bound requests before a 500; the sizes are named now, and `test_db_pool.py` holds them. SQLite in dev has no pool sizing to speak of.
 - **The dashboard no longer invents a dev user** — without a session you are sent to sign-in, which is what real users get. To click through the UI with no backend, set `STW_DEV_FAKE_USER=1`; that invented `dev_1` exists in no database, so anything you write while it is on is attributed to an id nobody can resolve (FE-24).
 
+## Hosting on this machine (production build)
+
+Local-first, one process per side — the same shape the Dockerfiles use, without
+Docker. This is what the running instance on this PC uses; it was verified by
+`app/scripts/hosted-demo-check.mjs` (3/3) and by the full auth walk-through
+(13/13) against the built app, not against the dev server.
+
+```bash
+cd backend
+# once per database: schema at head, then optional demo data
+.venv/Scripts/python -m alembic upgrade head
+.venv/Scripts/python manage.py seed-demo        # idempotent: 2 users, 1 workspace, 2 projects, 9 tasks
+
+# backend — no --reload (dev flag) and exactly one worker (WS rooms live in the process)
+DATABASE_URL="sqlite:///./stw_hosted.db" .venv/Scripts/python -m uvicorn app:app --host 127.0.0.1 --port 8000
+
+cd ../app && bun install && bun run build && bun run start
+```
+
+Then <http://localhost:3000>. `GET /readyz` is the gate that means something: it
+returns 200 only when the database answers **and** the schema is at head
+(`schema_current`). `/health` is liveness only — it stays 200 on an empty schema,
+which is how a "healthy" backend fails every request.
+
+`seed-demo` writes two accounts with password `demo-password-123`:
+`demo-owner@example.com` (owner) and `demo-member@example.com` (member).
+
+Two things bite if you skip them:
+
+- **`NEXT_PUBLIC_API_URL` is baked in at build time** — the CSP `connect-src` and
+  the WebSocket origin both derive from it. A build made for `localhost` will not
+  reach a backend on a LAN address; set it and rebuild.
+- **`bun install` after switching dependency branches** — `package.json` and
+  `node_modules` drift silently otherwise, and the failure surfaces as an
+  unrelated-looking build error.
+
+Nothing binds outside `127.0.0.1`.
+
 ## Dev shortcuts
 
 ```bash

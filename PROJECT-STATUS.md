@@ -1,9 +1,40 @@
 # Student Team Workspace — Project Status
 
-> **Ngày cập nhật:** 11/12/2026 (GMT+7)
-> **Trạng thái:** 🚀 **Đã release `v1.0.0` (local-first) ngày 11/12/2026.** Toàn bộ gate của `RELEASE-CHECKLIST.md` §5 đã chạy và ghi lại ở §6 với số đo thật. Audit 16/10: **46/46 finding đã đóng**. Đóng băng 20/09/2026 đã được thay bằng ba wave: `integration/resume-2` (25/11), `integration/resume-3` (10/12) và các nhánh `fix/*` + `harden/*` của 11/12 (`1045814`, `0a410ef`, `efcd513`, `939f2da`).
+> **Ngày cập nhật:** 12/12/2026 (GMT+7)
+> **Trạng thái:** 🚀 **`v1.0.0` (local-first) đã release 11/12/2026 và đang chạy thật trên máy này** (bản production build, xem §0.1). Gate của `RELEASE-CHECKLIST.md` §5 đã chạy và ghi lại ở §6 với số đo thật. Audit 16/10: **46/46 finding đã đóng**. Đóng băng 20/09/2026 đã được thay bằng ba wave: `integration/resume-2` (25/11), `integration/resume-3` (10/12) và các nhánh `fix/*` + `harden/*` của 11/12 (`1045814`, `0a410ef`, `efcd513`, `939f2da`).
 > **Repo:** `skappafrost/student-team-workspace`, public, GitHub Flow (`feat/*` + `harden/*` branches → draft PR → Skappa squash-merge)
 > **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1014 passed / 70 file** (SQLite, 11/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **62 passed / 13 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **65 passed / 28 spec file** (12.4 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job + CodeQL** trên `939f2da` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
+
+---
+
+## 0.1 Phiên 12/12/2026 — hosting thật, và hai kết luận về Dependabot major
+
+**Đang chạy trên máy này (production build, không phải dev server):**
+
+| Thành phần | Giá trị |
+|---|---|
+| Frontend | `bun run build` + `bun run start` → <http://localhost:3000> |
+| Backend | `uvicorn app:app --host 127.0.0.1 --port 8000` (một worker, không `--reload`) |
+| Database | `backend/stw_hosted.db` (gitignored) — `alembic upgrade head` trên file trắng rồi `manage.py seed-demo`: 2 user / 1 workspace / 2 project / 9 task |
+| Tài khoản | `demo-owner@example.com` (owner), `demo-member@example.com` (member), mật khẩu `demo-password-123` |
+| Kiểm chứng | `node e2e-auth-flow.mjs` → **13/13**; `node scripts/hosted-demo-check.mjs` → **3/3** (login demo, thấy project seed, shell render); `GET /readyz` → 200 với `schema_current: true` |
+
+Database dev cũ (`backend/stw.db`, 290 user do e2e sinh ra) **không bị đụng tới** — bản hosting dùng file riêng để người test nhìn thấy dữ liệu sạch.
+
+**#193 (TypeScript 7) — không land được, và không phải lỗi app.** Nhánh `chore/deps/typescript-7` (PR #255, đã đóng) chạy sạch `tsc --noEmit` sau khi xoá `baseUrl` (TS7 bỏ option này; `paths` resolve tương đối với tsconfig), `next build` exit 0, oxlint 0, unit 62, Playwright 64/65. Cái chết là gate typegen mà CI chạy trong `frontend-e2e`:
+
+```
+TypeError: Cannot read properties of undefined (reading 'createKeywordTypeNode')
+[gen:api] FAILED: openapi-typescript failed
+```
+
+`openapi-typescript` dựng AST qua TypeScript compiler API (`ts.factory`), package TS 7 (native) không expose API đó như 5.x. Repro được ở máy này bằng đúng lệnh đó. Vậy #193 chỉ mở lại được khi `openapi-typescript` (hoặc tool thay thế) hỗ trợ TS 7, hoặc khi chủ động đổi generator — đó là đổi tool, không phải bump version.
+
+**#194 (react-table 9) — là refactor, không phải bump.** Package v9 có ship sẵn `skills/migrate-v8-to-v9/SKILL.md`; đọc nó thì đường migrate thật là: `useReactTable(options)` → `useTable({ ...options, features })`, mọi row model thành slot trong `tableFeatures()` (`filteredRowModel: createFilteredRowModel()`…), `getCoreRowModel` bị bỏ, state đọc qua `table.state`/atoms thay vì `getState()`, và **mọi generic công khai nhận thêm `TFeatures` ở đầu** (`ColumnDef<TFeatures, TData, TValue>`, `Table<TFeatures, TData>`, `Row<TFeatures, TData>`), kèm `createColumnHelper<typeof features, Person>()` và việc thay module augmentation (`ColumnMeta`, `FilterFns`) bằng slot đăng ký. Bridge `@tanstack/react-table/legacy` (`useLegacyTable`) tồn tại nhưng chính guide ghi rõ nó deprecated và "intended only to keep an existing migration moving temporarily".
+
+Bề mặt bị ảnh hưởng trong repo: `app/src/hooks/use-data-table.ts` (nơi duy nhất dựng bảng, 284 dòng, đang khai báo 7 row model + `manual*` + 6 slice state), `app/src/types/data-table.ts` (khai báo module augmentation + `Row<TData>`), và 7 file `components/ui/table/data-table*.tsx`. Đây là việc phải làm trọn gói kèm audit sorting/filtering/pagination/visibility/pinning, không phải vá nửa vời ngay trên đầu một bản release — nên chưa làm trong phiên này; `@tanstack/react-table` vẫn ở 8.x (đang được maintain).
+
+**Flake `presence-dot` đã sửa gốc, không phải retry.** Ma trận 11 theme × 2 mode từng đỏ 3/4 lần chạy full suite, luôn đúng 120s bên trong `page.goto` và đổi theme mỗi lần; chạy lẻ thì 24/24. Nghĩa là trần thời gian đang đo dev server (compile route theo yêu cầu), không đo màu. Đã nâng lên 240s — assertion giữ nguyên, route chết thật vẫn fail — PR #256.
 
 ---
 
