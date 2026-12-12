@@ -2,7 +2,7 @@
 
 > **Scope:** Local-first release. Cloud deployment is intentionally out of scope for now.
 > **Updated:** 2026-12-10
-> **Verified on:** `pytest -q` **1010 passed / 70 file** (SQLite) · `bun run typecheck` clean · `bun test tests-unit` **58 passed** · `alembic heads` = 1 (`r3_authorship_fks`) · `ruff check .` from `backend/` clean · `next build` exit 0. Re-run these before quoting the line — every number in this repo's docs went stale once already by staying literal.
+> **Verified on:** `pytest -q` **1014 passed / 70 file** (SQLite) · `bun run typecheck` clean · `bun test tests-unit` **62 passed** · `alembic heads` = 1 (`r3_authorship_fks`) · `ruff check .` from `backend/` clean · `next build` exit 0. Re-run these before quoting the line — every number in this repo's docs went stale once already by staying literal.
 
 ---
 

@@ -30,6 +30,28 @@ const baseConfig: NextConfig = {
   // S04: security headers on every route.
   async headers() {
     const isDev = process.env.NODE_ENV !== 'production';
+    /**
+     * `connect-src` is derived, not hand-listed (P-6).
+     *
+     * The browser talks to the backend over exactly one channel: the WebSocket to
+     * `NEXT_PUBLIC_API_URL`. REST goes through the BFF (`/api/*`, same-origin) and
+     * `getCurrentUser()` runs on the server, so there is no cross-origin HTTP
+     * fetch to allow. The old list pinned `http://localhost:8000` (useless on that
+     * path, and simply the wrong address on a LAN deployment) while allowing a
+     * bare `ws:` — which is any host on the internet. Deriving the socket origin
+     * keeps the LAN case working without widening anything.
+     */
+    const apiOrigin = (() => {
+      try {
+        return new URL(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000').origin;
+      } catch {
+        return 'http://localhost:8000';
+      }
+    })();
+    const apiSocket = apiOrigin.replace(/^http/, 'ws');
+    // Next's HMR socket is same-origin; `'self'` covers ws in CSP3 but not in every
+    // browser, and a dev-only entry is cheaper than a broken reload.
+    const devSockets = isDev ? ' ws://localhost:3000 ws://127.0.0.1:3000' : '';
     // CSP: scripts need 'unsafe-eval' in dev (HMR) and 'unsafe-inline' for
     // Next inline bootstrap scripts; styles need 'unsafe-inline' (Tailwind/
     // shadcn inline style attributes + Next style tags). Tighten with nonces
@@ -40,7 +62,7 @@ const baseConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' ws: wss: http://127.0.0.1:8000 http://localhost:8000",
+      `connect-src 'self' ${apiSocket}${devSockets}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'"

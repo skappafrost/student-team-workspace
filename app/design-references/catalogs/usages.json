@@ -95,6 +95,30 @@
       "adaptation": "Deliberately not used. Locked decision D6 caps motion at 150-250ms and describes the target as 'mượt không lòe loẹt'; a perpetual pulse on every online user is neither. The house idiom animate-pulse exists only in loading skeletons (components/ui/skeleton.tsx:7). S6 ships a static dot with a single transition-colors inside the D6 budget.",
       "status": "sourced",
       "evidence": null
+    },
+    {
+      "slice": "S6 presence UI",
+      "visual": "presence dot inside a member-picker row (New DM)",
+      "source_id": "chat-collab__mattermost",
+      "source_url": "https://github.com/mattermost/mattermost",
+      "source_path": "webapp/channels/src/sass/components/_status-icon.scss:60-71",
+      "license": "MIT",
+      "took": "The same status dot at the avatar's bottom-right corner — geometry already recorded above; a list row only changes where the avatar sits.",
+      "adaptation": "No new visual. The row composes the existing Avatar + PresenceDot (both already in this ledger) inside the button list the dialog already had; ordering reuses the roster rule sourced from zulip (online first, ties by name). Guests get no dot at all, because the server refuses them presence — a grey 'offline' ring would be an invented fact.",
+      "status": "implemented",
+      "evidence": "app/src/features/chat/components/new-dm-dialog.tsx; app/tests/new-dm-presence.spec.ts"
+    },
+    {
+      "slice": "S6 presence UI",
+      "visual": "\"N online\" aggregate label in the chat header",
+      "source_id": "design-system__shadcn-ui",
+      "source_url": "https://ui.shadcn.com/docs/components/badge",
+      "source_path": "app/src/components/ui/badge.tsx",
+      "license": "MIT",
+      "took": "Badge as the carrier: a short count in the existing `secondary` variant, no custom geometry.",
+      "adaptation": "Nothing authored. The count is derived from the presence map (`status === 'online'`) and rendered through the existing Badge; it is hidden rather than zero for guests, because presence is refused to them and '0 online' would be a claim about people the reader cannot see.",
+      "status": "implemented",
+      "evidence": "app/src/features/chat/components/chat-page.tsx; app/tests/new-dm-presence.spec.ts"
     }
   ],
   "_gaps": [

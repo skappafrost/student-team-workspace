@@ -35,7 +35,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` includes FastAPI, Uvicorn, SQLAlchemy, Alembic, Pytest, and all runtime dependencies.
+`requirements.txt` includes FastAPI, Uvicorn, SQLAlchemy, Alembic, Pytest, and all runtime dependencies. **Every entry is pinned with `==`** — `frontend-e2e` regenerates the typed client from a venv built out of this file and fails on any diff, so a floating version could turn `main` red without anyone touching the code. `test_requirements_pinned.py` enforces the shape; bump a version in its own PR with `bun run gen:api` committed alongside.
 
 ---
 

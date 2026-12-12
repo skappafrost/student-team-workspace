@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import PageContainer from '@/components/layout/page-container';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { usePresence } from '@/features/presence/hooks/use-presence';
 import type { Channel, DMChannel, Message } from '../api/types';
 import { CreateChannelPayload } from '../api/types';
 import {
@@ -77,6 +79,13 @@ export default function ChatPage() {
     staleTime: 5 * 60 * 1000
   });
   const currentUserId = meQuery.data?.id;
+
+  // "N online" — the third S6 debt. Counts only `online`: an away row is not a
+  // claim that someone is at the keyboard, and the server already downgrades a
+  // stale online row to away. Guests see nothing at all, because presence is
+  // refused to them (a `0 online` badge would be a claim, not an absence).
+  const presence = usePresence();
+  const onlineCount = [...presence.byUser.values()].filter((row) => row.status === 'online').length;
 
   const channelsQuery = useQuery<Channel[]>({
     queryKey: channelKeys.list(),
@@ -392,7 +401,17 @@ export default function ChatPage() {
   }, [sendTyping]);
 
   return (
-    <PageContainer pageTitle='Chat' pageDescription='Workspace channels and messages.'>
+    <PageContainer
+      pageTitle='Chat'
+      pageDescription='Workspace channels and messages.'
+      pageHeaderAction={
+        presence.hidden ? undefined : (
+          <Badge variant='secondary' aria-label='Members online now'>
+            {onlineCount} online
+          </Badge>
+        )
+      }
+    >
       <div
         className={cn(
           'border-border/50 bg-background/70 relative grid h-[calc(100dvh-10rem)] w-full gap-3 overflow-hidden rounded-2xl border p-3 backdrop-blur-xl sm:p-4 lg:grid-cols-[320px_1fr] lg:rounded-3xl'

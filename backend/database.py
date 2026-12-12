@@ -18,7 +18,24 @@ def _make_engine(url: str):
     this, raw/bulk deletes leave orphans on dev/test while prod (Postgres)
     enforces them.
     """
-    kwargs = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}
+    if url.startswith("sqlite"):
+        kwargs: dict = {"connect_args": {"check_same_thread": False}}
+    else:
+        # SQLAlchemy's defaults are pool_size=5 + max_overflow=10, i.e. fifteen
+        # DB-bound requests in flight; the sixteenth waits pool_timeout (30s) and
+        # then raises, which surfaces as a 500. That is a small ceiling for a page
+        # that fans out its queries — and it was invisible, because nothing here
+        # named a pool at all (Wave C).
+        #
+        # `pool_pre_ping` matters more than the size: without it a connection
+        # killed server-side (a Postgres restart, a proxy idle timeout) is handed
+        # out and fails the request that received it, once, at random.
+        kwargs = {
+            "pool_size": 10,
+            "max_overflow": 20,
+            "pool_timeout": 30,
+            "pool_pre_ping": True,
+        }
     engine = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
         @event.listens_for(engine, "connect")
