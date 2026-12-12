@@ -142,7 +142,11 @@ async function measure(browser: Browser, theme: string, mode: string) {
 for (const theme of THEMES) {
   for (const mode of ['light', 'dark'] as const) {
     test(`presence colors stay legible in ${theme}/${mode}`, async ({ browser }) => {
-      test.setTimeout(120_000);
+      // 120s was not enough for one `page.goto` late in a 14-minute run: the dev
+      // server compiles on demand and a cold route took >120s, so the case died
+      // on the navigation, not on a colour. The measurement itself is instant and
+      // a genuinely dead route still fails — only the ceiling moved.
+      test.setTimeout(240_000);
       const m = await measure(browser, theme, mode);
       // The silent Tailwind failure mode: an unregistered token resolves to
       // transparent, so the dot is invisible whatever the ratio math says.
