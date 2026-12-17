@@ -120,7 +120,7 @@ stw/
 │   ├── ws.py                   # in-process room manager
 │   ├── services.py             # notify() + log_activity() entry points
 │   ├── rate_limit.py           # sliding-window limiter + middleware
-│   └── test_*.py               # 70 test files · 1014 tests
+│   └── test_*.py               # 70 test files · 1017 tests (pytest -q, 17/12/2026)
 ├── scripts/demo-packs/         # CI-validated demo data
 ├── docs/                       # API reference, contributing, release checklist
 ├── .github/workflows/ci.yml    # CI jobs — see § Testing
@@ -174,7 +174,7 @@ bun run dev:webpack            # → http://localhost:3000
 ## Testing
 
 ```bash
-# Backend — 1014 tests, runs identically on SQLite and PostgreSQL
+# Backend — 1017 tests (pytest -q, 17/12/2026), runs identically on SQLite and PostgreSQL
 cd backend && ./.venv/Scripts/python -m pytest -q
 
 # Migrations — exactly one head expected

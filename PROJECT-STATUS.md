@@ -1,9 +1,9 @@
 # Student Team Workspace — Project Status
 
-> **Ngày cập nhật:** 12/12/2026 (GMT+7)
+> **Ngày cập nhật:** 17/12/2026 (GMT+7)
 > **Trạng thái:** 🚀 **`v1.0.0` (local-first) đã release 11/12/2026 và đang chạy thật trên máy này** (bản production build, xem §0.1). Gate của `RELEASE-CHECKLIST.md` §5 đã chạy và ghi lại ở §6 với số đo thật. Audit 16/10: **46/46 finding đã đóng**. Đóng băng 20/09/2026 đã được thay bằng ba wave: `integration/resume-2` (25/11), `integration/resume-3` (10/12) và các nhánh `fix/*` + `harden/*` của 11/12 (`1045814`, `0a410ef`, `efcd513`, `939f2da`).
 > **Repo:** `skappafrost/student-team-workspace`, public, GitHub Flow (`feat/*` + `harden/*` branches → draft PR → Skappa squash-merge)
-> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1014 passed / 70 file** (SQLite, 11/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **62 passed / 13 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **65 passed / 28 spec file** (12.4 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job + CodeQL** trên `939f2da` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
+> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1017 passed / 70 file** (SQLite, 17/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **62 passed / 13 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **65 passed / 28 spec file** (12.4 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job + CodeQL** trên `939f2da` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
 
 ---
 
@@ -141,7 +141,7 @@ Từ notes của anh trên gallery (`design-reference-my-notes.json`, 51 favorit
 
 > ⚠️ **Caveat khi verify bằng `git log`:** repo merge theo kiểu squash, nên **commit hash ≠ merge commit của PR**. Muốn biết PR nào đã landing, dùng `gh pr view <N> --json number,state,mergeCommit` — đừng kết luận từ `git log --oneline`. Chính hiểu nhầm này làm tài liệu cũ ghi sai trạng thái #123–#159 là "đang mở" cả tuần sau khi chúng đã merge.
 
-**Test baseline hiện tại (11/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **1014 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **62 tests / 13 file**, và `cd app && bunx playwright test --workers=1` → **63 tests / 27 spec file**. Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
+**Test baseline hiện tại (17/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **1017 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **62 tests / 13 file**, và `cd app && bunx playwright test --workers=1` → **65 tests / 28 spec file** (đo 11/12/2026, chưa chạy lại từ đó; #258 thêm 2 spec khi merge). Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
 
 ---
 
@@ -153,12 +153,12 @@ stw/                           ← monorepo (git, branch main — lấy sha bằ
 │   ├── src/app/dashboard/     ← overview, kanban, chat, calendar, wiki, files, settings
 │   ├── src/app/api/          ← BFF route handlers (proxy session cookie → backend)
 │   ├── src/features/         ← chat (WS hook), calendar, projects, kanban…
-│   ├── tests/                ← 10 Playwright spec + helpers, 37 test (CI `frontend-e2e`)
+│   ├── tests/                ← 28 Playwright spec + helpers, 65 test (CI `frontend-e2e`)
 │   └── design-references/    ← usages.json: ledger adaptation theo Zero Native Design Rule
 ├── backend/                   ← FastAPI + Alembic + Docker Compose
 │   ├── routers/              ← 15 domain routers (thêm presence), 51 HTTP paths + 2 WS routes
 │   ├── alembic/versions/     ← head r3_authorship_fks (1 head duy nhất)
-│   └── test_*.py             ← 999 tests / 70 files, full suite xanh (SQLite + Postgres);
+│   └── test_*.py             ← 1017 tests / 70 files, full suite xanh (SQLite + Postgres);
 │                                test_ws_handshake_subprotocol.py chặn hồi quy RFC 6455 §4.1
 ├── docs/API.md               ← endpoint map + realtime + BFF map + changelog
 ├── docs/OPS.md               ← backup / retention / verification
@@ -183,6 +183,8 @@ stw/                           ← monorepo (git, branch main — lấy sha bằ
 ## 5. PRs đang mở (10/12/2026)
 
 Từ `GET /repos/skappafrost/student-team-workspace/pulls?state=open` — **17 PR** mở ngày 10/12/2026, sau khi 23 PR đã-land được close (mỗi cái có comment nêu wave đã mang nó vào `main`).
+
+**Cập nhật 17/12/2026:** open còn #193/#194 (Dependabot major — xem §0.1) và ba PR mở ngày 17/12, ready for review, CI 6/6: **#258** (`fix/wiki-create-page-calendar-grid` — wiki "New page" + calendar grid + 2 spec), **#259** (`fix/manage-empty-db-schema` — `manage.py` trên DB trống), **#260** (`chore/oxfmt-format-gate` — oxfmt toàn app + gate `format:check`). Bảng dưới giữ nguyên snapshot 10/12.
 
 | PR | Loại | Nội dung | Hành động |
 |---|---|---|---|
@@ -252,8 +254,7 @@ Cùng gốc rễ, đã sửa luôn 6 chỗ khác đọc timestamp API bằng `ne
   - Hệ quả lộ ra sau khi handshake sống: author nhận **2 bản** message (broadcast không `exclude` + refetch lúc settle) → sửa bằng dedupe theo `id` phía client (#206). Server-side `exclude` không biểu đạt được: HTTP handler không giữ object WebSocket nào, còn exclude theo user sẽ giết luôn tab khác của chính người gửi.
   - Đo sau fix: `app/tests/realtime-delivery.spec.ts` pass; mutation check (đặt lại bug) làm spec fail; probe tạm ở `messages.py` ghi `delivered=2` cho cả 7 broadcast.
 - [x] 🔶 → ✅ **`src/components/kbar/use-search-actions.ts:40` lặp vô hạn** — đã sửa (#203). Root cause: effect dep `[searchQuery, routerPush]` trong khi caller truyền inline arrow (`kbar/index.tsx:66`), cộng với `setResults({…})` luôn cấp object mới → chu trình render. Hệ quả phụ: debounce 250ms bị reset mỗi render nên kbar data search gần như không bao giờ chạy. Đo bằng chứng thật: **6007 → 0** cảnh báo `Maximum update depth` trên cùng một kịch bản load trang.
-- [ ] `manage.py create-user` **chạy được trên DB trống**: hiện query `users` ở `backend/manage.py:227` nhưng chỉ gọi `create_all` ở `:231`, nên lần chạy đầu tiên trên DB mới toang với `no such table: users`. Cần quyết định lệnh nào sở hữu schema creation.
-  - **Đã có bản vá trong PR `harden/manage-create-user-empty-db` (chưa merge):** dời `create_all` lên trước exists-check, kèm test không gọi `_ensure_schema` (mọi test cũ đều gọi helper nên che mất bug này). Sửa đúng theo gợi ý đã ghi sẵn trong docstring `_ensure_schema`. **Còn nợ:** PR chưa được review/merge.
+- [x] `manage.py create-user`/`reset-password` **chạy được trên DB trống** — **PR #259** (nhánh `fix/manage-empty-db-schema`, `1625463`, CI 6/6, ready for review): cả hai gọi `_ensure_schema` trước khi query; DB **trống** thì `migrate_to_head` dựng schema từ alembic chain và stamp ở head — **không** dùng `create_all` vì DB `create_all` không có `alembic_version` sẽ bị `/readyz` từ chối (`schema_current: false`) và `alembic upgrade head` sau đó chết với "table already exists". DB đã có bảng thì để nguyên (DB `create_all` cũ vẫn chạy; `manage.py stamp` vẫn là cách sửa). Test (gọi thẳng command, **không** dùng helper `_ensure_schema`): `test_create_user_on_empty_db_migrates_and_stamps`, `test_reset_password_on_empty_db_fails_cleanly`, `test_create_user_still_works_on_an_existing_create_all_database`; `cd backend && .venv/Scripts/python -m pytest -q` → **1017 passed** (17/12/2026).
 - [x] `POST /api/notifications` action `mark-all-read` đang proxy tới `POST /notifications/mark-all-read` — **route backend không tồn tại**, handler trả 405. Hoặc thêm route, hoặc bỏ handler.
   - **Đã chọn phương án "thêm route", xong trong PR `harden/notification-mark-all-read` (chưa merge):** route mới scoped theo caller, idempotent, có 3 test (đủ bao gồm 401 khi thiếu cookie và không đụng row của user khác). Gate `test_docs_contract.py` ép sửa luôn: bỏ exemption `STALE_ROWS_OK`, đếm route header 51 → 52.
 - [x] `app/src/features/workspace/components/workspace-settings-page.tsx:31` liệt kê roles `owner|admin|member|**viewer**` trong khi backend chỉ có `owner|admin|member|**guest**` (`authorization.py:17`). Dropdown cho phép chọn "viewer" — role không tồn tại ở server.
@@ -276,13 +277,13 @@ Cùng gốc rễ, đã sửa luôn 6 chỗ khác đọc timestamp API bằng `ne
   | sau | 1106–1288 ms (= 4.1–4.7 lần hash) | **110–211 ms** |
 
   Cột thứ hai mới là con số realtime: đó là khoảng thời gian mọi socket trong process không được phục vụ (ticker 10 ms trên cùng loop không tick nổi). Phần còn lại tỉ lệ với *số request* (4 → 54ms, 8 → 92ms, 12 → ~130ms) chứ không tỉ lệ với số lần hash — tức nó là ~11 ms SQLAlchemy sync trên mỗi request path vẫn nằm lại trên loop, không phải bcrypt.
-- [ ] **Trần connection pool: 15 request đồng thời.** `QueuePool(size 5 + overflow 10)` — chạy `python bench/loop_blocking_probe.py 20` thì đúng 5 request trả 500, mỗi cái sau **151.5 giây** (xa hơn nhiều `pool_timeout` 30s của chính pool; vì sao xa đến thế vẫn là một phần của defect), và teardown khi rollback ném `sqlite3.ProgrammingError: Cannot operate on a closed database` — nghĩa là hết pool không chỉ trả 500 muộn mà còn trả một connection đã hỏng về lại pool. Defect có sẵn từ trước, S6-RT5 không làm nặng hơn (request ngắn hơn thì giữ connection ít thời gian hơn). Hướng xử lý cần quyết định: nâng `pool_size`/`max_overflow`, hay đừng giữ connection suốt request (`get_db`), hay `pool_timeout`, và Postgres trong `docker-compose.yml` thực tế cho phép bao nhiêu.
+- [x] **Trần connection pool: 15 request đồng thời.** `QueuePool(size 5 + overflow 10)` — chạy `python bench/loop_blocking_probe.py 20` thì đúng 5 request trả 500, mỗi cái sau **151.5 giây** (xa hơn nhiều `pool_timeout` 30s của chính pool; vì sao xa đến thế vẫn là một phần của defect), và teardown khi rollback ném `sqlite3.ProgrammingError: Cannot operate on a closed database` — nghĩa là hết pool không chỉ trả 500 muộn mà còn trả một connection đã hỏng về lại pool. Defect có sẵn từ trước, S6-RT5 không làm nặng hơn (request ngắn hơn thì giữ connection ít thời gian hơn). Hướng xử lý cần quyết định: nâng `pool_size`/`max_overflow`, hay đừng giữ connection suốt request (`get_db`), hay `pool_timeout`, và Postgres trong `docker-compose.yml` thực tế cho phép bao nhiêu. **Đã xử lý ở Wave C (`939f2da`):** `backend/database.py:34` truyền tường minh `pool_size=10, max_overflow=20, pool_timeout=30, pool_pre_ping=True`; `test_db_pool.py` giữ cấu hình đó trên URL Postgres (không cần server).
   - **Ghi chú 02/10/2026:** repo **không** truyền `pool_size`/`max_overflow`/`pool_timeout` cho engine (`backend/database.py:22` chỉ truyền `connect_args` khi SQLite) — nên "5 + 10" là **mặc định của SQLAlchemy**, không phải con số ai cấu hình. Muốn siết trần thì phải truyền tường minh, và nên cân nhắc `pool_pre_ping` vì lỗi "closed database" nghe như connection chết trong pool hơn là chỉ hết chỗ.
-- [ ] `bun run format:check` chưa phải gate. Con số "329/330 file chưa format" từng ghi trong doc là **artifact CRLF** (`core.autocrlf=true`, không có `.gitattributes`, blob trong commit là LF sạch); `.gitattributes` (#207) sửa gốc. Working tree cũ vẫn CRLF tới khi checkout lại, nên cần một PR format riêng sau khi wave này xong.
+- [ ] `bun run format:check` **chưa** là gate trên `main` — **PR #260** (nhánh `chore/oxfmt-format-gate`, `062773e`, ready for review) format toàn bộ `app/` bằng oxfmt và thêm bước `Format` vào job `frontend`. Con số "329/330 file chưa format" từng ghi trong doc là **artifact CRLF** (`core.autocrlf=true`, không có `.gitattributes`, blob trong commit là LF sạch); `.gitattributes` (#207) sửa gốc — khi viết lại bằng oxfmt, trong 293 file `format:check` báo thì chỉ **52 file** có nội dung đổi thật, phần còn lại là CRLF. `gen:api` cũng chạy oxfmt trên `src/types/api.d.ts` sau khi sinh (openapi-typescript in 4-space) để gate regenerate-and-diff không đỏ. Xong khi #260 merge → đổi ô này thành [x].
 
 **Release**
-- [ ] Giải nốt #85 sau khi có smoke test; triage #193/#194 (major) riêng.
-- [ ] Release local-first theo `RELEASE-CHECKLIST.md` §5
+- [x] #85 đã đóng (PR #253 → `90a7ada`); #193/#194 đã triage ở §0.1 — #193 chờ `openapi-typescript` hỗ trợ TS 7, #194 là refactor `@tanstack/react-table` 9.
+- [x] Release local-first **`v1.0.0`** — 11/12/2026; gate và số đo ở `RELEASE-CHECKLIST.md` §6.
 - [ ] Cloud deploy (Vercel + Neon/Supabase + Render/Fly) — để sau; lưu ý realtime là in-memory nên **1 worker duy nhất** cho tới khi có shared room store.
 
 ---
