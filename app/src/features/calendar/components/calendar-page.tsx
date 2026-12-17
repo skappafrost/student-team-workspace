@@ -57,11 +57,7 @@ export default function CalendarPage() {
         </CreateEventDialog>
       }
     >
-      <CalendarView
-        events={events}
-        currentMonth={currentMonth}
-        onMonthChange={setCurrentMonth}
-      />
+      <CalendarView events={events} currentMonth={currentMonth} onMonthChange={setCurrentMonth} />
     </PageContainer>
   );
 }

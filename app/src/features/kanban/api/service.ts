@@ -3,7 +3,6 @@ import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/tasks');
 
-
 export async function getTasks(projectId: string): Promise<Task[]> {
   const data = await apiRequest<{ tasks: Task[] }>(`?project_id=${encodeURIComponent(projectId)}`);
   return data.tasks || [];

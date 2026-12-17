@@ -20,7 +20,9 @@ describe('resolveSelectedPageId', () => {
   test('same length, different first page: the answer follows the list (FE-22)', () => {
     // The old memo depended on `pages.length`, so this render kept 'first'.
     const reordered = [{ id: 'second' }, { id: 'first' }];
-    expect(resolveSelectedPageId({ clickedId: null, urlId: null, pages: reordered })).toBe('second');
+    expect(resolveSelectedPageId({ clickedId: null, urlId: null, pages: reordered })).toBe(
+      'second'
+    );
   });
 
   test('an empty list selects nothing', () => {

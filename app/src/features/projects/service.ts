@@ -3,7 +3,6 @@ import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/projects');
 
-
 export async function getProjects(): Promise<Project[]> {
   const data = await apiRequest<{ projects: Project[] }>('');
   return data.projects || [];

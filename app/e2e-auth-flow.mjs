@@ -74,11 +74,7 @@ try {
   await page.waitForLoadState('domcontentloaded');
   const dashUrl = new URL(page.url()).pathname;
   const landed = dashUrl.startsWith('/onboarding') || dashUrl.startsWith('/dashboard');
-  step(
-    'register-auto-login',
-    landed ? 'PASS' : 'FAIL',
-    `after register at ${dashUrl}`
-  );
+  step('register-auto-login', landed ? 'PASS' : 'FAIL', `after register at ${dashUrl}`);
   step(
     'no-credentials-in-url',
     /password|token=/i.test(page.url()) ? 'FAIL' : 'PASS',
@@ -121,7 +117,11 @@ try {
         data: { name: `e2e-${stamp}`, slug: `e2e-${stamp}`, description: 'e2e' }
       });
       createdWorkspace = true;
-      step('onboarding-workspace', created.ok() ? 'PASS' : 'FAIL', `POST /api/workspace -> ${created.status()}`);
+      step(
+        'onboarding-workspace',
+        created.ok() ? 'PASS' : 'FAIL',
+        `POST /api/workspace -> ${created.status()}`
+      );
       await page.goto('/dashboard/overview', { waitUntil: 'domcontentloaded' });
     }
     try {

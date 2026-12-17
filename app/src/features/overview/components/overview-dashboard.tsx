@@ -3,25 +3,11 @@
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import {
-  Bar,
-  BarChart,
-  Cell,
-  Pie,
-  PieChart,
-  XAxis,
-  YAxis
-} from 'recharts';
+import { Bar, BarChart, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { projectsQueryOptions } from '@/features/projects/queries';
@@ -55,10 +41,7 @@ export default function OverviewDashboard() {
     queries: projects.map((p) => tasksQueryOptions(p.id))
   });
   const tasksLoading = taskQueries.some((q) => q.isLoading);
-  const tasks = useMemo(
-    () => taskQueries.flatMap((q) => q.data ?? []),
-    [taskQueries]
-  );
+  const tasks = useMemo(() => taskQueries.flatMap((q) => q.data ?? []), [taskQueries]);
 
   const notificationsQuery = useQuery(notificationsQueryOptions());
   const notifications = notificationsQuery.data ?? [];
@@ -69,8 +52,7 @@ export default function OverviewDashboard() {
   const isLoading = projectsQuery.isLoading || tasksLoading;
   const openTasks = tasks.filter((t) => t.status !== 'done');
   const doneTasks = tasks.filter((t) => t.status === 'done');
-  const completionPct =
-    tasks.length > 0 ? Math.round((doneTasks.length / tasks.length) * 100) : 0;
+  const completionPct = tasks.length > 0 ? Math.round((doneTasks.length / tasks.length) * 100) : 0;
 
   const statusData = (Object.keys(STATUS_LABELS) as TaskStatus[]).map((s) => ({
     status: STATUS_LABELS[s],
@@ -208,10 +190,7 @@ export default function OverviewDashboard() {
                         key={d.priority}
                         className='text-muted-foreground flex items-center gap-1.5 text-xs capitalize'
                       >
-                        <span
-                          className='size-2.5 rounded-sm'
-                          style={{ backgroundColor: d.fill }}
-                        />
+                        <span className='size-2.5 rounded-sm' style={{ backgroundColor: d.fill }} />
                         {d.priority} ({d.count})
                       </span>
                     ))}
@@ -228,8 +207,8 @@ export default function OverviewDashboard() {
               <CardContent>
                 {activityQuery.isError ? (
                   <p className='text-muted-foreground py-8 text-center text-sm'>
-                    Couldn&apos;t load activity. The feed is unavailable right now — this is not
-                    the same as an empty one.
+                    Couldn&apos;t load activity. The feed is unavailable right now — this is not the
+                    same as an empty one.
                   </p>
                 ) : activity.length === 0 ? (
                   <p className='text-muted-foreground py-8 text-center text-sm'>

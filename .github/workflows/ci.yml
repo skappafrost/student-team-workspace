@@ -127,6 +127,10 @@ jobs:
       # --deny-warnings would bury the 294 files a reviewer is responsible for.
       - name: Lint
         run: bunx oxlint --deny-warnings src
+      # Whole-app oxfmt check. It is a gate so formatting cannot drift again;
+      # the files were normalised once in the formatting PR that added this step.
+      - name: Format
+        run: bun run format:check
       - name: Typecheck
         run: bun run typecheck
       # bun's built-in runner — no test dependency, so no second install and no

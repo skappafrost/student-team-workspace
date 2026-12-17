@@ -30,7 +30,7 @@ async function registerAndSeed() {
   const slug = `qa-${Date.now()}`;
   await fetch(`${API_BASE}/workspaces`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${data.access_token}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.access_token}` },
     body: JSON.stringify({ name: 'QA Workspace', slug })
   });
   return data.access_token;
@@ -61,7 +61,9 @@ async function registerAndSeed() {
 
   // 2. Upload file via dialog
   await page.click('button:has-text("Upload file")');
-  await page.waitForSelector('text=Choose a file or drag it into the drop zone below', { timeout: 10000 });
+  await page.waitForSelector('text=Choose a file or drag it into the drop zone below', {
+    timeout: 10000
+  });
   const testFile = 'qa-test-upload.txt';
   fs.writeFileSync(testFile, `QA upload test at ${new Date().toISOString()}`);
   const input = await page.$('input[type="file"]');

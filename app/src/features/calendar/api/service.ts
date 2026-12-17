@@ -3,7 +3,6 @@ import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/events');
 
-
 export async function getEvents(filters?: EventFilters): Promise<CalendarEvent[]> {
   const params = new URLSearchParams();
   if (filters?.start) params.set('start', filters.start);

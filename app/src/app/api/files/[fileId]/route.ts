@@ -23,10 +23,7 @@ async function backendRequest(
   });
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ fileId: string }> }
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ fileId: string }> }) {
   const sessionCookie = await getSessionCookie();
   if (!sessionCookie) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

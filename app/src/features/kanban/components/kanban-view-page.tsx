@@ -103,7 +103,11 @@ function BoardSkeleton() {
   // Column-shaped placeholders matching the kanban board layout (3 columns,
   // a few card blocks each) so the loading state mirrors the final shape.
   return (
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-3' aria-busy='true' aria-label='Loading projects'>
+    <div
+      className='grid grid-cols-1 gap-4 md:grid-cols-3'
+      aria-busy='true'
+      aria-label='Loading projects'
+    >
       {[0, 1, 2].map((col) => (
         <div key={col} className='bg-muted/40 flex flex-col gap-3 rounded-xl border p-3'>
           <Skeleton className='h-4 w-24' />

@@ -3,7 +3,6 @@ import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/workspace');
 
-
 function mapBackendMember(member: {
   id: string;
   user_id?: string;

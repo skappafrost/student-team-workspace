@@ -64,8 +64,8 @@ export default function AccountCard() {
         {confirming ? (
           <div className='border-destructive/40 flex flex-col gap-3 rounded-md border p-4'>
             <p className='text-destructive text-sm font-medium'>
-              This anonymizes your account and removes your memberships, files and sessions.
-              Shared messages and tasks remain under &quot;Deleted user&quot;. This cannot be undone.
+              This anonymizes your account and removes your memberships, files and sessions. Shared
+              messages and tasks remain under &quot;Deleted user&quot;. This cannot be undone.
             </p>
             <div className='flex flex-col gap-2'>
               <Label htmlFor='delete-password'>Password</Label>

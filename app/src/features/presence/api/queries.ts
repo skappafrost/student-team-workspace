@@ -4,8 +4,7 @@ import { getWorkspacePresence } from './service';
 
 export const presenceKeys = {
   all: ['presence'] as const,
-  workspace: (workspaceId: string | null) =>
-    [...presenceKeys.all, workspaceId ?? 'none'] as const
+  workspace: (workspaceId: string | null) => [...presenceKeys.all, workspaceId ?? 'none'] as const
 };
 
 /**

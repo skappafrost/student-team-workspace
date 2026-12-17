@@ -4,7 +4,6 @@ import { flattenPageTree } from '../lib/flatten-pages';
 
 const apiRequest = createApiClient('/api/pages');
 
-
 export async function getPages(): Promise<WikiPageSummary[]> {
   const data = await apiRequest<{ pages: WikiPageSummary[] }>('');
   // The endpoint answers a tree; every consumer here keys off `parent_id`, so a
@@ -52,14 +51,11 @@ export async function getPageHistory(id: string): Promise<WikiPageVersion[]> {
   return data.versions || [];
 }
 
-export async function restorePageVersion(
-  id: string,
-  version: number
-): Promise<WikiPage | null> {
-  const data = await apiRequest<{ page: WikiPage | null }>(
-    `/${encodeURIComponent(id)}/history`,
-    { method: 'POST', body: JSON.stringify({ version }) }
-  );
+export async function restorePageVersion(id: string, version: number): Promise<WikiPage | null> {
+  const data = await apiRequest<{ page: WikiPage | null }>(`/${encodeURIComponent(id)}/history`, {
+    method: 'POST',
+    body: JSON.stringify({ version })
+  });
   return data.page ?? null;
 }
 

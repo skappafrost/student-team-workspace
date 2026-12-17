@@ -19,8 +19,8 @@ export default async function LandingPage() {
           Your study team, <span className='text-primary'>one workspace</span>
         </h1>
         <p className='mt-6 text-lg text-muted-foreground max-w-md mx-auto'>
-          Teamspace brings your group chat, tasks, wiki notes, files, and deadlines together so
-          your team can ship the project on time.
+          Teamspace brings your group chat, tasks, wiki notes, files, and deadlines together so your
+          team can ship the project on time.
         </p>
       </div>
       <div className='flex flex-col sm:flex-row gap-4'>

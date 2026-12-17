@@ -10,8 +10,9 @@ const rows: Row[] = [
   { id: 'bob', name: 'Bob' }
 ];
 
-const statusOf = (statuses: Record<string, 'online' | 'away' | 'dnd' | 'offline' | undefined>) =>
-  (row: Row) => statuses[row.id];
+const statusOf =
+  (statuses: Record<string, 'online' | 'away' | 'dnd' | 'offline' | undefined>) => (row: Row) =>
+    statuses[row.id];
 
 describe('orderByPresence', () => {
   test('online comes first, offline last', () => {

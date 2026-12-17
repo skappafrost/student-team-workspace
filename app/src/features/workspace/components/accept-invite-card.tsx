@@ -89,8 +89,8 @@ export function AcceptInviteCard({
             <Alert>
               <AlertTitle>Sign in first</AlertTitle>
               <AlertDescription>
-                The invitation only works for the account whose email address it names. Sign in
-                with that address, then you will come back here.
+                The invitation only works for the account whose email address it names. Sign in with
+                that address, then you will come back here.
               </AlertDescription>
             </Alert>
           ) : (

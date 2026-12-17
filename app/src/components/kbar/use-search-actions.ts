@@ -80,8 +80,7 @@ export function useSearchActions(routerPush: (url: string) => void) {
           section: 'Tasks',
           subtitle: `${t.project_name} · ${relativeTime(t.updated_at)}`,
           icon: React.createElement(Icons.kanban, { className: 'h-4 w-4' }),
-          perform: () =>
-            pushRef.current(`/dashboard/kanban?project=${t.project_id}&task=${t.id}`)
+          perform: () => pushRef.current(`/dashboard/kanban?project=${t.project_id}&task=${t.id}`)
         }));
       const projectActions: Action[] = projects
         .filter((p) => p.name.toLowerCase().includes(lower))

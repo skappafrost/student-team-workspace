@@ -3,7 +3,6 @@ import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/ai');
 
-
 export async function summarize({ kind, ref_id }: SummarizePayload): Promise<string> {
   const data = await apiRequest<SummarizeResponse>('/summarize', {
     method: 'POST',

@@ -54,7 +54,6 @@ export async function getMessages(
   return data.messages || [];
 }
 
-
 export async function sendMessage(
   channelId: string,
   payload: CreateMessagePayload
@@ -116,10 +115,7 @@ export async function getMembers(): Promise<WorkspaceMember[]> {
   return data.members ?? [];
 }
 
-export async function toggleReaction(
-  messageId: string,
-  emoji: string
-): Promise<ReactionSummary[]> {
+export async function toggleReaction(messageId: string, emoji: string): Promise<ReactionSummary[]> {
   const res = await fetch(`/api/messages/${encodeURIComponent(messageId)}/reactions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

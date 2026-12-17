@@ -18,9 +18,7 @@ const APP = process.env.TEST_APP_URL ?? 'http://localhost:3000';
  * strip `console.*` (`next.config.ts` `compiler.removeConsole`), so a
  * log-matching spec would pass in dev and assert nothing in CI.
  */
-test('a hostname mismatch refuses the socket instead of retrying silently', async ({
-  browser
-}) => {
+test('a hostname mismatch refuses the socket instead of retrying silently', async ({ browser }) => {
   test.setTimeout(180_000);
 
   const user = await registerUser('guard-owner');

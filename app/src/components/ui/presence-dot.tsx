@@ -22,13 +22,7 @@ import { cn } from '@/lib/utils';
  * not something every reader can use, and the palette differs across the 11
  * themes.
  */
-export function PresenceDot({
-  status,
-  className
-}: {
-  status: PresenceStatus;
-  className?: string;
-}) {
+export function PresenceDot({ status, className }: { status: PresenceStatus; className?: string }) {
   const meta = PRESENCE_META[status];
   return (
     <AvatarBadge

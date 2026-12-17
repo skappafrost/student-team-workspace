@@ -16,7 +16,11 @@ export interface PageSelectionInput {
   pages: readonly { id: string }[];
 }
 
-export function resolveSelectedPageId({ clickedId, urlId, pages }: PageSelectionInput): string | null {
+export function resolveSelectedPageId({
+  clickedId,
+  urlId,
+  pages
+}: PageSelectionInput): string | null {
   if (clickedId) return clickedId;
   if (urlId) return urlId;
   return pages[0]?.id ?? null;

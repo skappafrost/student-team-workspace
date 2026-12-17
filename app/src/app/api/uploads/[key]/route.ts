@@ -17,10 +17,7 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
  * point — including the private-channel rule. A second rule in the BFF would be a
  * second thing to keep in sync, and it is the one the browser actually reaches.
  */
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ key: string }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get('session_token')?.value;
@@ -46,7 +43,8 @@ export async function GET(
     headers: {
       'Content-Type': res.headers.get('content-type') ?? 'application/octet-stream',
       'Content-Disposition':
-        res.headers.get('content-disposition') ?? `attachment; filename="${encodeURIComponent(key)}"`
+        res.headers.get('content-disposition') ??
+        `attachment; filename="${encodeURIComponent(key)}"`
     }
   });
 }

@@ -86,10 +86,7 @@ export default function AuditLogPage() {
             className='max-w-xs'
             aria-label='Search audit log'
           />
-          <Select
-            value={targetType}
-            onValueChange={(value) => setTargetType(value ?? 'all')}
-          >
+          <Select value={targetType} onValueChange={(value) => setTargetType(value ?? 'all')}>
             <SelectTrigger className='w-40' aria-label='Filter by target type'>
               <SelectValue placeholder='All types' />
             </SelectTrigger>

@@ -63,20 +63,31 @@ try {
   const cookieValue = sessionCookie.value;
 
   const wsSlug = `ws-${stamp}`;
-  const createWs = await api('POST', '/workspaces', { name: 'Test Workspace', slug: wsSlug }, cookieValue);
+  const createWs = await api(
+    'POST',
+    '/workspaces',
+    { name: 'Test Workspace', slug: wsSlug },
+    cookieValue
+  );
   step('create-workspace', createWs.status === 201, `status=${createWs.status}`);
   const workspaceId = createWs.status === 201 ? (await createWs.json()).id : null;
 
   // ---- 3. Upload file via Next.js proxy /api/files (uses same cookie jar in browser)
   await page.goto('/dashboard/files', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /upload file/i }).first().click();
+  await page
+    .getByRole('button', { name: /upload file/i })
+    .first()
+    .click();
   // Bypass potential file chooser event by setting files directly on the hidden input
   const inputHandle = await page.locator('input[type="file"]').first();
   // Create a small file to upload
   const tmpFile = `C:/Users/Ha Trung/AppData/Local/Temp/notif-test-${stamp}.txt`;
   fs.writeFileSync(tmpFile, `hello ${stamp}`);
   await inputHandle.setInputFiles(tmpFile);
-  await page.getByRole('button', { name: /^upload$/i }).first().click();
+  await page
+    .getByRole('button', { name: /^upload$/i })
+    .first()
+    .click();
   // Wait for file to appear in list
   await page.locator(`text=notif-test-${stamp}.txt`).waitFor({ timeout: 20000 });
   step('upload-file', true, `uploaded ${tmpFile}`);
@@ -102,12 +113,18 @@ try {
   // ---- 7. Mark-all-read still works (create another notification first)
   // Upload another file to create unread notification, then mark all read
   await page.goto('/dashboard/files', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /upload file/i }).first().click();
+  await page
+    .getByRole('button', { name: /upload file/i })
+    .first()
+    .click();
   const inputHandle2 = await page.locator('input[type="file"]').first();
   const tmpFile2 = `C:/Users/Ha Trung/AppData/Local/Temp/notif-test-2-${stamp}.txt`;
   fs.writeFileSync(tmpFile2, `hello2 ${stamp}`);
   await inputHandle2.setInputFiles(tmpFile2);
-  await page.getByRole('button', { name: /^upload$/i }).first().click();
+  await page
+    .getByRole('button', { name: /^upload$/i })
+    .first()
+    .click();
   await page.locator(`text=notif-test-2-${stamp}.txt`).waitFor({ timeout: 20000 });
 
   await page.goto('/dashboard/notifications', { waitUntil: 'domcontentloaded' });

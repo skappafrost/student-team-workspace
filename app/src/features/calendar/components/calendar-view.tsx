@@ -61,10 +61,7 @@ export function CalendarView({ events, currentMonth, onMonthChange }: CalendarVi
 
   return (
     <>
-      <CalendarViewShell
-        currentMonth={currentMonth}
-        onMonthChange={onMonthChange}
-      >
+      <CalendarViewShell currentMonth={currentMonth} onMonthChange={onMonthChange}>
         <DayPicker
           month={currentMonth}
           onMonthChange={onMonthChange}
@@ -81,10 +78,16 @@ export function CalendarView({ events, currentMonth, onMonthChange }: CalendarVi
             root: cn('w-full', defaultClassNames.root),
             months: cn('w-full', defaultClassNames.months),
             month: cn('w-full', defaultClassNames.month),
-            nav: cn('pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-1', defaultClassNames.nav),
+            nav: cn(
+              'pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-1',
+              defaultClassNames.nav
+            ),
             button_previous: cn('pointer-events-auto size-8', defaultClassNames.button_previous),
             button_next: cn('pointer-events-auto size-8', defaultClassNames.button_next),
-            month_caption: cn('flex h-8 items-center justify-center text-sm font-medium', defaultClassNames.month_caption),
+            month_caption: cn(
+              'flex h-8 items-center justify-center text-sm font-medium',
+              defaultClassNames.month_caption
+            ),
             caption_label: cn('text-sm font-medium', defaultClassNames.caption_label),
             month_grid: cn('w-full table-fixed border-collapse', defaultClassNames.month_grid),
             weekdays: cn(defaultClassNames.weekdays),

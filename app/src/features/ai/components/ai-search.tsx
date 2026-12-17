@@ -62,9 +62,7 @@ export function AISearch({ open, onOpenChange }: AISearchProps) {
     if (item.kind === 'task') {
       const project = item.project_id;
       router.push(
-        project
-          ? `/dashboard/kanban?project=${project}&task=${item.id}`
-          : '/dashboard/kanban'
+        project ? `/dashboard/kanban?project=${project}&task=${item.id}` : '/dashboard/kanban'
       );
     } else if (item.kind === 'page') {
       router.push(`/dashboard/wiki?page=${item.id}`);

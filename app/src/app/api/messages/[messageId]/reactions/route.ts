@@ -17,18 +17,15 @@ export async function POST(
   const { messageId } = await params;
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
 
-  const res = await fetch(
-    `${BACKEND_URL}/messages/${encodeURIComponent(messageId)}/reactions`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Cookie: `session_token=${sessionCookie}`
-      },
-      body: JSON.stringify(body),
-      cache: 'no-store'
-    }
-  );
+  const res = await fetch(`${BACKEND_URL}/messages/${encodeURIComponent(messageId)}/reactions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: `session_token=${sessionCookie}`
+    },
+    body: JSON.stringify(body),
+    cache: 'no-store'
+  });
 
   if (!res.ok) {
     const text = await res.text().catch(() => 'Failed to toggle reaction');

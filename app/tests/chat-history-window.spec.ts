@@ -49,7 +49,5 @@ test('the messages BFF passes limit and before through to the backend', async ()
     token
   );
   expect(older.status).toBe(200);
-  expect((older.body.messages as Array<{ content: string }>).map((m) => m.content)).toEqual([
-    'm0'
-  ]);
+  expect((older.body.messages as Array<{ content: string }>).map((m) => m.content)).toEqual(['m0']);
 });

@@ -54,7 +54,12 @@ export function NewDMDialog({ currentUserId, onSubmit, isSubmitting }: NewDMDial
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant='ghost' size='sm' className='h-6 gap-1 px-2 text-xs' aria-label='New direct message' />
+          <Button
+            variant='ghost'
+            size='sm'
+            className='h-6 gap-1 px-2 text-xs'
+            aria-label='New direct message'
+          />
         }
       >
         <Icons.add className='size-3' />
@@ -67,12 +72,12 @@ export function NewDMDialog({ currentUserId, onSubmit, isSubmitting }: NewDMDial
         </DialogHeader>
         <div className='max-h-64 space-y-1 overflow-y-auto' role='list'>
           {directoryQuery.isLoading ? (
-                      <p className='text-muted-foreground py-4 text-center text-sm'>Loading members…</p>
-                    ) : directoryQuery.isError ? (
-                      <p className='text-muted-foreground py-4 text-center text-sm'>
-                        Couldn&apos;t load the member list. Try again in a moment.
-                      </p>
-                    ) : ordered.length === 0 ? (
+            <p className='text-muted-foreground py-4 text-center text-sm'>Loading members…</p>
+          ) : directoryQuery.isError ? (
+            <p className='text-muted-foreground py-4 text-center text-sm'>
+              Couldn&apos;t load the member list. Try again in a moment.
+            </p>
+          ) : ordered.length === 0 ? (
             <p className='text-muted-foreground py-4 text-center text-sm'>No other members yet.</p>
           ) : (
             ordered.map((entry) => {
@@ -96,9 +101,7 @@ export function NewDMDialog({ currentUserId, onSubmit, isSubmitting }: NewDMDial
                           "offline" ring would state something nobody measured. */}
                       {!presenceHidden && status ? <PresenceDot status={status} /> : null}
                     </Avatar>
-                    <span className='text-foreground text-sm font-medium'>
-                      {entry.displayName}
-                    </span>
+                    <span className='text-foreground text-sm font-medium'>{entry.displayName}</span>
                   </button>
                 </div>
               );

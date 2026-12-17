@@ -115,9 +115,7 @@ export function PageHistorySheet({ page }: { page: WikiPage }) {
                   </Button>
                 </>
               ) : (
-                <p className='text-muted-foreground text-sm'>
-                  Select a version to preview it.
-                </p>
+                <p className='text-muted-foreground text-sm'>Select a version to preview it.</p>
               )}
             </div>
           </div>

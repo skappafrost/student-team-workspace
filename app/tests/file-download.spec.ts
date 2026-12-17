@@ -60,7 +60,11 @@ test('a workspace file downloads through the BFF', async ({ browser }: { browser
   await context.close();
 });
 
-test('an anonymous caller cannot download file bytes', async ({ browser }: { browser: Browser }) => {
+test('an anonymous caller cannot download file bytes', async ({
+  browser
+}: {
+  browser: Browser;
+}) => {
   const { token } = await registerUser('dl-anon');
   await createWorkspace(token, `dla-${Date.now()}`);
   const { context, page } = await openAuthContext(browser, token);

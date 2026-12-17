@@ -9,9 +9,7 @@ import { localInputToNaiveUtc, parseNaiveUtc, toNaiveUtc } from '../src/lib/naiv
  */
 describe('parseNaiveUtc', () => {
   test('a timestamp with no offset is UTC, not local', () => {
-    expect(parseNaiveUtc('2026-08-28T09:00:00').getTime()).toBe(
-      Date.UTC(2026, 7, 28, 9, 0, 0)
-    );
+    expect(parseNaiveUtc('2026-08-28T09:00:00').getTime()).toBe(Date.UTC(2026, 7, 28, 9, 0, 0));
   });
 
   test('an explicit Z is left alone', () => {

@@ -461,7 +461,7 @@ What exists today, and what CI actually runs:
 
 - **E2E (job `frontend-e2e`)** — Playwright specs in `tests/`, against a live backend that `playwright.config.ts` starts itself. Seeding helpers shared by the specs live in `tests/helpers.ts`.
 - **Unit (job `frontend`)** — `bun run test:unit`, which is `bun test tests-unit`: bun's built-in runner over `tests-unit/*.test.ts`. Nothing was installed for it — bun is already this app's package manager, and CI runs `bun install --frozen-lockfile`, so a test dependency would have meant a lockfile change and a fifth install. It runs **pure functions**: no jsdom, no React, no server, no fixture data from the backend.
-- **Static gates (job `frontend`)** — `bunx oxlint --deny-warnings src`, `bun run typecheck`, `bun run build`, then a grep that the presence utilities reached the compiled CSS.
+- **Static gates (job `frontend`)** — `bunx oxlint --deny-warnings src`, `bun run format:check`, `bun run typecheck`, `bun run build`, then a grep that the presence utilities reached the compiled CSS.
 - **No component or DOM runner.** Still true, and `bun test` does not change it. There is no Vitest, Jest or React Testing Library dependency and no config for them. A behavior that only exists once something is rendered is either a Playwright spec or a hand-verified claim you write down as hand-verified.
 
 Adopting a **component** runner remains a decision to make deliberately (dependency + CI step + a home for the tests), not a default to assume — the unit runner above was made that way, and it did not need a dependency because bun already ships the runner. Writing "Vitest", "Jest" or "Testing Library" into a doc as though it were installed is how a false claim about test coverage got into this repo once already.

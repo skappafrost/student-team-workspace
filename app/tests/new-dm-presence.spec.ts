@@ -28,9 +28,9 @@ test('the New DM dialog shows who is online, and the header counts them', async 
   const badge = page.getByLabel('Members online now');
   await expect(badge).toBeVisible({ timeout: 60_000 });
   // Two members, two live sockets; the exact number is the point of the badge.
-  await expect.poll(async () => (await badge.innerText()).trim(), { timeout: 30_000 }).toBe(
-    '2 online'
-  );
+  await expect
+    .poll(async () => (await badge.innerText()).trim(), { timeout: 30_000 })
+    .toBe('2 online');
 
   await page.getByRole('button', { name: 'New direct message' }).click();
   const row = page.getByRole('listitem').filter({ hasText: peerName });

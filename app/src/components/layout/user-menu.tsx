@@ -13,10 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import {
-  PRESENCE_META,
-  PRESENCE_STATUSES
-} from '@/features/presence/lib/status-meta';
+import { PRESENCE_META, PRESENCE_STATUSES } from '@/features/presence/lib/status-meta';
 import { usePresence, useSetPresence } from '@/features/presence/hooks/use-presence';
 import { signOut, signOutEverywhere, type SessionUser } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';

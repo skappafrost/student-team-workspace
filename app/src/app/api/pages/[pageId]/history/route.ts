@@ -31,10 +31,7 @@ async function resolveWorkspaceId(sessionCookie: string): Promise<string | null>
 }
 
 /** GET /api/pages/[pageId]/history — list versions, newest first. */
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ pageId: string }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ pageId: string }> }) {
   const { pageId } = await params;
   const sessionCookie = await getSessionCookie();
   if (!sessionCookie) {
@@ -57,10 +54,7 @@ export async function GET(
 }
 
 /** POST /api/pages/[pageId]/history { version } — restore a version. */
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ pageId: string }> }
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ pageId: string }> }) {
   const { pageId } = await params;
   const sessionCookie = await getSessionCookie();
   if (!sessionCookie) {

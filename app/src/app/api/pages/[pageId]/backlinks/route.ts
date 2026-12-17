@@ -4,10 +4,7 @@ import { NextResponse } from 'next/server';
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
 /** GET /api/pages/[pageId]/backlinks — pages linking to this one. */
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ pageId: string }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ pageId: string }> }) {
   const { pageId } = await params;
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get('session_token')?.value;

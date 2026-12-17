@@ -119,6 +119,18 @@ async function main() {
     if (!body.startsWith('DO-NOT-EDIT-GENERATED') && !body.includes('DO-NOT-EDIT-GENERATED')) {
       writeFileSync(OUT_FILE, `${HEADER}\n${body}`);
     }
+    // Format with the repo's own formatter so `bun run format:check` and this
+    // generator agree on the same bytes: openapi-typescript emits 4-space
+    // indentation, oxfmt rewrites it to the repo style (`.oxfmtrc.json`).
+    // Without this step, running `gen:api` would dirty the committed copy and
+    // fail the CI gate that regenerates and diffs `src/types/api.d.ts`.
+    const fmt = spawnSync('bun', ['x', 'oxfmt', '--write', 'src/types/api.d.ts'], {
+      cwd: APP_DIR,
+      stdio: 'inherit'
+    });
+    if (fmt.status !== 0) {
+      throw new Error('oxfmt failed on src/types/api.d.ts');
+    }
     console.log(`[gen:api] wrote ${OUT_FILE}`);
   } finally {
     kill();

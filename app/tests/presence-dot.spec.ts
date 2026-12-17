@@ -81,7 +81,8 @@ async function measure(browser: Browser, theme: string, mode: string) {
   // evaluate. Doing it in two steps let the app's own theme provider restore
   // `.dark` between them, so every "light" measurement silently reported the
   // dark palette and the failure looked like a bad color token, not a bad test.
-  const result = await page.evaluate((opts: ThemeMeasure) => {
+  const result = await page.evaluate(
+    (opts: ThemeMeasure) => {
       const el = document.documentElement;
       el.dataset.theme = opts.theme;
       el.classList.toggle('dark', opts.mode === 'dark');

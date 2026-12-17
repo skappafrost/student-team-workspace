@@ -3,7 +3,6 @@ import { createApiClient } from '@/lib/api-client';
 
 const apiRequest = createApiClient('/api/notifications');
 
-
 const typeMap: Record<string, Notification['type']> = {
   info: 'info',
   success: 'success',

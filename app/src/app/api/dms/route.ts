@@ -24,10 +24,10 @@ async function getWorkspaceAndSession(): Promise<{
 export async function GET() {
   const ctx = await getWorkspaceAndSession();
   if (!ctx) return NextResponse.json({ dms: [] });
-  const res = await fetch(
-    `${BACKEND_URL}/workspaces/${encodeURIComponent(ctx.workspaceId)}/dms`,
-    { headers: { Cookie: `session_token=${ctx.sessionCookie}` }, cache: 'no-store' }
-  );
+  const res = await fetch(`${BACKEND_URL}/workspaces/${encodeURIComponent(ctx.workspaceId)}/dms`, {
+    headers: { Cookie: `session_token=${ctx.sessionCookie}` },
+    cache: 'no-store'
+  });
   if (!res.ok) {
     const text = await res.text().catch(() => 'Failed to fetch DMs');
     return NextResponse.json({ error: text }, { status: res.status });
@@ -41,18 +41,15 @@ export async function POST(request: Request) {
   const ctx = await getWorkspaceAndSession();
   if (!ctx) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const res = await fetch(
-    `${BACKEND_URL}/workspaces/${encodeURIComponent(ctx.workspaceId)}/dms`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Cookie: `session_token=${ctx.sessionCookie}`
-      },
-      body: JSON.stringify(body),
-      cache: 'no-store'
-    }
-  );
+  const res = await fetch(`${BACKEND_URL}/workspaces/${encodeURIComponent(ctx.workspaceId)}/dms`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: `session_token=${ctx.sessionCookie}`
+    },
+    body: JSON.stringify(body),
+    cache: 'no-store'
+  });
   if (!res.ok) {
     const text = await res.text().catch(() => 'Failed to create DM');
     return NextResponse.json({ error: text }, { status: res.status });

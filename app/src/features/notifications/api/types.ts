@@ -27,8 +27,7 @@ export interface Notification {
  * `bun run gen:api`). Re-exported here so the pilot feature reads the
  * backend contract from the generated file instead of hand-maintaining it.
  */
-export type GeneratedNotificationOut =
-  components['schemas']['NotificationOut'];
+export type GeneratedNotificationOut = components['schemas']['NotificationOut'];
 
 /**
  * SHAPE MISMATCH (kept manual on purpose — do not force-fit):

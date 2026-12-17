@@ -73,7 +73,10 @@ test('clicking an AI-search result opens the task it found', async ({ browser })
     `/dashboard/kanban?project=${projectId}`
   );
 
-  await page.getByRole('button', { name: /AI Search/ }).first().click();
+  await page
+    .getByRole('button', { name: /AI Search/ })
+    .first()
+    .click();
   await page.getByPlaceholder('Search tasks, pages, messages...').fill('Findable');
   // The board card behind the dialog carries the same text, so target the row.
   await page.getByRole('option', { name: /Findable task/ }).click();
