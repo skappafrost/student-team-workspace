@@ -14,3 +14,14 @@ updates:
     open-pull-requests-limit: 3
     labels:
       - "dependencies"
+    # Two majors are deliberately not Dependabot PRs (decided 17/12/2026) —
+    # see issues #262 and #263. Delete the matching entry when the unblock /
+    # refactor lands.
+    ignore:
+      # openapi-typescript@7.13.0 (latest on npm) still peers typescript ^5.x,
+      # and the CI gen:api gate dies on TypeScript 7 — issue #262.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # v9 is a breaking-API refactor of the data-table layer — issue #263.
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
