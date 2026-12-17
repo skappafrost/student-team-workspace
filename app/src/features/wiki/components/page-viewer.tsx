@@ -16,6 +16,14 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle
+} from '@/components/ui/empty';
+import { Icons } from '@/components/icons';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { WikiPage } from '../api/types';
@@ -50,12 +58,20 @@ export function PageViewer({ page, isLoading, onSelectPage }: PageViewerProps) {
 
   if (!page) {
     return (
-      <Card className='flex h-full flex-col items-center justify-center text-center'>
-        <CardHeader>
-          <CardTitle className='text-base'>Select a page</CardTitle>
-          <CardDescription>Choose a page from the tree to view its content.</CardDescription>
-        </CardHeader>
-      </Card>
+      // `Empty` (shadcn) rather than a centred `Card`: a `flex-col items-center`
+      // card shrinks `CardHeader` to min-content, which measured 32px wide by
+      // 192px tall — one word per line. `EmptyHeader` carries `max-w-sm`.
+      <Empty className='h-full border'>
+        <EmptyHeader>
+          <EmptyMedia variant='icon' className='size-12 rounded-full'>
+            <Icons.page />
+          </EmptyMedia>
+          <EmptyTitle>Select a page</EmptyTitle>
+          <EmptyDescription>
+            Pick a page from the list on the left to read it, or create the first one.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 

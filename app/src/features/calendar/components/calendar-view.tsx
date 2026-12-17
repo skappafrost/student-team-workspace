@@ -18,21 +18,11 @@ import { DayPicker, getDefaultClassNames } from 'react-day-picker';
 import { format, isSameDay } from 'date-fns';
 import { parseNaiveUtc } from '@/lib/naive-utc';
 import { cn } from '@/lib/utils';
-import { CreateEventDialog } from './create-event-dialog';
 
 interface CalendarViewProps {
   events: CalendarEvent[];
   currentMonth: Date;
   onMonthChange: (date: Date) => void;
-  onCreateEvent: (payload: {
-    title: string;
-    description?: string;
-    start_at: string;
-    end_at?: string;
-    all_day?: boolean;
-    event_type?: 'deadline' | 'exam' | 'meeting' | 'reminder';
-  }) => Promise<void>;
-  isLoading?: boolean;
 }
 
 const eventTypeVariant: Record<
@@ -45,13 +35,7 @@ const eventTypeVariant: Record<
   reminder: 'secondary'
 };
 
-export function CalendarView({
-  events,
-  currentMonth,
-  onMonthChange,
-  onCreateEvent,
-  isLoading
-}: CalendarViewProps) {
+export function CalendarView({ events, currentMonth, onMonthChange }: CalendarViewProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const defaultClassNames = getDefaultClassNames();
 
@@ -80,8 +64,6 @@ export function CalendarView({
       <CalendarViewShell
         currentMonth={currentMonth}
         onMonthChange={onMonthChange}
-        onCreateEvent={onCreateEvent}
-        isLoading={isLoading}
       >
         <DayPicker
           month={currentMonth}
@@ -90,23 +72,29 @@ export function CalendarView({
           showOutsideDays
           className='w-full'
           classNames={{
+            // The grid is a real `<table>`: `month_grid` is `w-full`.
+            // Do NOT give `week`/`weekdays` `flex` — a flex row inside a
+            // width:100% table stops being a table row, so its cells shrink to
+            // their content (measured: 7 × 30px) while the header row alone
+            // kept the full width. `table-fixed` + `w-full` on the cells is what
+            // makes the seven columns equal at any panel width.
             root: cn('w-full', defaultClassNames.root),
             months: cn('w-full', defaultClassNames.months),
             month: cn('w-full', defaultClassNames.month),
-            nav: cn('flex items-center justify-between', defaultClassNames.nav),
-            button_previous: cn('size-8', defaultClassNames.button_previous),
-            button_next: cn('size-8', defaultClassNames.button_next),
-            month_caption: cn('text-sm font-medium', defaultClassNames.month_caption),
+            nav: cn('pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-1', defaultClassNames.nav),
+            button_previous: cn('pointer-events-auto size-8', defaultClassNames.button_previous),
+            button_next: cn('pointer-events-auto size-8', defaultClassNames.button_next),
+            month_caption: cn('flex h-8 items-center justify-center text-sm font-medium', defaultClassNames.month_caption),
             caption_label: cn('text-sm font-medium', defaultClassNames.caption_label),
-            month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
-            weekdays: cn('flex', defaultClassNames.weekdays),
+            month_grid: cn('w-full table-fixed border-collapse', defaultClassNames.month_grid),
+            weekdays: cn(defaultClassNames.weekdays),
             weekday: cn(
-              'flex-1 text-center text-xs font-normal text-muted-foreground',
+              'h-8 text-center text-xs font-normal text-muted-foreground',
               defaultClassNames.weekday
             ),
-            week: cn('flex w-full', defaultClassNames.week),
+            week: cn(defaultClassNames.week),
             day: cn(
-              'relative flex h-full min-h-[88px] flex-col items-start justify-start border-b border-r p-1 text-left transition-colors hover:bg-muted/50',
+              'relative align-top border-b border-r p-0 text-left last:border-r-0',
               defaultClassNames.day
             ),
             outside: cn('text-muted-foreground opacity-50', defaultClassNames.outside),
@@ -127,16 +115,21 @@ export function CalendarView({
                   aria-pressed={selected}
                   onClick={() => handleDayClick(date)}
                   className={cn(
-                    'relative flex h-full w-full flex-col items-start justify-start rounded-md p-1 transition-colors',
-                    today && 'bg-muted font-medium',
-                    'hover:bg-muted/70',
+                    'flex h-full w-full min-h-[104px] flex-col items-start justify-start gap-1 p-1.5 text-left transition-colors',
+                    'hover:bg-muted/60 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+                    today && 'bg-muted/40',
                     selected && 'ring-primary ring-2 ring-inset'
                   )}
                 >
-                  <span className={cn('text-xs', today && 'text-primary font-semibold')}>
+                  <span
+                    className={cn(
+                      'flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular-nums',
+                      today && 'bg-primary text-primary-foreground font-semibold'
+                    )}
+                  >
                     {format(date, 'd')}
                   </span>
-                  <div className='mt-1 flex w-full flex-col gap-0.5 overflow-hidden'>
+                  <div className='flex w-full min-w-0 flex-col gap-0.5'>
                     {dayEvents.slice(0, 3).map((event) => (
                       <EventChip key={event.occurrence_id ?? event.id} event={event} />
                     ))}
@@ -184,41 +177,25 @@ export function CalendarView({
 function CalendarViewShell({
   children,
   currentMonth,
-  onMonthChange,
-  onCreateEvent,
-  isLoading
+  onMonthChange
 }: {
   children: React.ReactNode;
   currentMonth: Date;
   onMonthChange: (date: Date) => void;
-  onCreateEvent: (payload: {
-    title: string;
-    description?: string;
-    start_at: string;
-    end_at?: string;
-    all_day?: boolean;
-    event_type?: 'deadline' | 'exam' | 'meeting' | 'reminder';
-  }) => Promise<void>;
-  isLoading?: boolean;
 }) {
   return (
     <div className='flex flex-col gap-4'>
+      {/* The page header already renders the primary "New event" action; this
+          row used to render a second one, so the screen carried two identical
+          red buttons. Month label left, navigation right. */}
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2'>
           <Icons.calendar className='size-4 text-muted-foreground' />
           <span className='text-sm text-muted-foreground'>{format(currentMonth, 'MMMM yyyy')}</span>
         </div>
-        <div className='flex items-center gap-2'>
-          <Button variant='outline' size='sm' onClick={() => onMonthChange(new Date())}>
-            Today
-          </Button>
-          <CreateEventDialog onSubmit={onCreateEvent} isSubmitting={isLoading}>
-            <Button size='sm' className='gap-1'>
-              <Icons.add className='size-4' />
-              New event
-            </Button>
-          </CreateEventDialog>
-        </div>
+        <Button variant='outline' size='sm' onClick={() => onMonthChange(new Date())}>
+          Today
+        </Button>
       </div>
       {children}
     </div>

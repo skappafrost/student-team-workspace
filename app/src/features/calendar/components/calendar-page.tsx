@@ -11,12 +11,10 @@ import { createEvent, getEvents } from '../api/service';
 
 export default function CalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const refresh = useCallback(async () => {
-    setIsLoading(true);
     try {
       const start = startOfMonth(currentMonth).toISOString();
       const end = endOfMonth(currentMonth).toISOString();
@@ -24,8 +22,6 @@ export default function CalendarPage() {
       setEvents(data);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load events');
-    } finally {
-      setIsLoading(false);
     }
   }, [currentMonth]);
 
@@ -65,8 +61,6 @@ export default function CalendarPage() {
         events={events}
         currentMonth={currentMonth}
         onMonthChange={setCurrentMonth}
-        onCreateEvent={handleCreate}
-        isLoading={isLoading || isSubmitting}
       />
     </PageContainer>
   );

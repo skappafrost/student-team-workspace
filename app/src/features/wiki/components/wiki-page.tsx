@@ -16,7 +16,8 @@
 
 import { useState } from 'react';
 import { useQueryState } from 'nuqs';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -35,11 +36,31 @@ import {
   pagesQueryOptions,
   pageQueryOptions,
   recentPagesQueryOptions,
-  searchPagesQueryOptions
+  searchPagesQueryOptions,
+  wikiKeys
 } from '../api/queries';
+import { createPage } from '../api/service';
 import { WikiSidebar } from './wiki-sidebar';
 import { PageViewer } from './page-viewer';
 import { resolveSelectedPageId } from '../lib/selection';
+
+/**
+ * A slug the backend accepts (`^[a-zA-Z0-9_-]+$`) and that does not collide with
+ * an existing page — the API rejects duplicates, and a user clicking "New page"
+ * twice should get two pages, not an error on the second.
+ */
+function nextPageSlug(title: string, taken: Set<string>): string {
+  const base =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'page';
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
 
 export default function WikiPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -71,6 +92,31 @@ export default function WikiPage() {
   });
 
   const pageQuery = useQuery(pageQueryOptions(selectedPageId));
+
+  const queryClient = useQueryClient();
+  const createPageMutation = useMutation({
+    mutationFn: createPage,
+    onSuccess: (created) => {
+      // Select it straight away: a page created into a list that has not
+      // refetched yet would otherwise land with nothing visibly happening.
+      setSelectedId(created.id);
+      void queryClient.invalidateQueries({ queryKey: wikiKeys.all });
+      toast.success(`Created “${created.title}”`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to create page');
+    }
+  });
+
+  const handleCreatePage = () => {
+    const taken = new Set(basePages.map((p) => p.slug));
+    const title = 'Untitled page';
+    createPageMutation.mutate({
+      title,
+      slug: nextPageSlug(title, taken),
+      content: ''
+    });
+  };
 
   return (
     <PageContainer pageTitle='Wiki' pageDescription='Browse workspace pages and documentation.'>
@@ -113,6 +159,8 @@ export default function WikiPage() {
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onSelect={setSelectedId}
+            onCreatePage={handleCreatePage}
+            isCreating={createPageMutation.isPending}
           />
         )}
 

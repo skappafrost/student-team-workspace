@@ -119,6 +119,42 @@
       "adaptation": "Nothing authored. The count is derived from the presence map (`status === 'online'`) and rendered through the existing Badge; it is hidden rather than zero for guests, because presence is refused to them and '0 online' would be a claim about people the reader cannot see.",
       "status": "implemented",
       "evidence": "app/src/features/chat/components/chat-page.tsx; app/tests/new-dm-presence.spec.ts"
+    },
+    {
+      "slice": "UI fix: calendar month grid",
+      "visual": "month grid whose weekday header and date cells share one column measure",
+      "source_id": "design-system__shadcn-ui",
+      "source_url": "https://ui.shadcn.com/docs/components/calendar",
+      "source_path": "app/src/components/ui/calendar.tsx:75-93",
+      "license": "MIT",
+      "took": "The primitive's own grid model: `month_grid` is a real `<table>` (`w-full border-collapse`), `weekdays`/`week` stay table rows, and the `day` cell is `aspect-square w-full`. Columns are sized by the table, so header and body cannot disagree.",
+      "adaptation": "No new visual. The calendar view stops re-declaring `week: 'flex w-full'` and `day: 'flex h-full'` — those turned table rows into flex rows inside a `width:100%` table, which collapsed the seven columns to their 30px content width while the header row alone kept the full width. Events render inside the cell using the primitive's DayButton slot; `table-fixed` + explicit `w-full` keep seven equal columns at every panel width.",
+      "status": "implemented",
+      "evidence": "app/src/features/calendar/components/calendar-view.tsx; app/tests/calendar-layout.spec.ts"
+    },
+    {
+      "slice": "UI fix: wiki empty state",
+      "visual": "empty state that keeps its own text measure instead of shrinking to one word per line",
+      "source_id": "design-system__shadcn-ui",
+      "source_url": "https://ui.shadcn.com/docs/components/empty",
+      "source_path": "app/src/components/ui/empty.tsx:13-24",
+      "license": "MIT",
+      "took": "`Empty` + `EmptyHeader`: the header is a flex column with `max-w-sm` and centred text, so the description wraps to a readable measure rather than to min-content.",
+      "adaptation": "No new visual. `page-viewer.tsx` was centring a `Card` with `flex-col items-center`, which shrank `CardHeader` to min-content — measured 32px wide by 192px tall, one word per line. It now uses the same `Empty` block the other eight empty states in this repo already use, and the copy no longer promises a \"tree\" the panel does not render.",
+      "status": "implemented",
+      "evidence": "app/src/features/wiki/components/page-viewer.tsx; app/tests/wiki-empty-state.spec.ts"
+    },
+    {
+      "slice": "UI fix: wiki first page",
+      "visual": "empty state whose primary action creates the first page",
+      "source_id": "design-system__shadcn-ui",
+      "source_url": "https://ui.shadcn.com/docs/components/empty",
+      "source_path": "app/src/components/ui/empty.tsx:88-101",
+      "license": "MIT",
+      "took": "`EmptyContent` as the action slot of an `Empty` — the pattern already used by the wiki page's own failed-load state.",
+      "adaptation": "No new visual. The sidebar's empty state was the sentence \"No pages found.\": a dead end, because nothing in the wiki could create a page even though `POST /api/pages` and `POST /workspaces/{id}/pages` both existed. It is now an `Empty` with a \"New page\" button that creates a page with a generated unique slug and selects it.",
+      "status": "implemented",
+      "evidence": "app/src/features/wiki/components/wiki-sidebar.tsx; app/tests/wiki-empty-state.spec.ts"
     }
   ],
   "_gaps": [

@@ -12,6 +12,23 @@ export async function getPages(): Promise<WikiPageSummary[]> {
   return flattenPageTree(data.pages);
 }
 
+export interface CreatePagePayload {
+  title: string;
+  slug: string;
+  content?: string;
+  parent_id?: string | null;
+}
+
+export async function createPage(payload: CreatePagePayload): Promise<WikiPage> {
+  // `POST` answers the created page itself (`PageOut`), not a `{ page }`
+  // wrapper like the detail route: the BFF passes the backend body through
+  // untouched (`app/api/pages/route.ts`). Unwrapping here read `undefined.id`.
+  return apiRequest<WikiPage>('', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
 export async function searchPages(q: string, recent = false): Promise<WikiPageSummary[]> {
   const params = new URLSearchParams();
   if (recent) {
