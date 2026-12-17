@@ -228,14 +228,48 @@ def cmd_seed_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ensure_schema(db_url: str | None) -> None:
+    """Give an empty database a schema before a command queries it.
+
+    ``create-user`` is what a fresh deployment runs before the server has ever
+    opened the database, so it cannot assume ``alembic upgrade head`` happened:
+    the duplicate-email query used to run before this command's own
+    ``create_all`` and the first run on an empty file died with
+    "no such table: users".
+
+    The schema comes from the alembic chain (``migrate_to_head``), not from
+    ``Base.metadata.create_all``: a database whose tables came from
+    ``create_all`` has no ``alembic_version`` row, so ``/readyz`` refuses it
+    (``schema_current: false``) and the next ``alembic upgrade head`` dies on
+    "table already exists". ``migrate_to_head`` is what every server entrypoint
+    already runs, and it stamps the revision it applied. (Rewriting an existing
+    ``create_all`` database is not this helper's job — ``python manage.py
+    stamp`` is the documented repair, see backend/README.md §Repair recipe.)
+
+    A database that already has tables is left exactly as it is; only an empty
+    database is migrated.
+    """
+    from sqlalchemy import inspect as sa_inspect
+
+    eng = database._make_engine(db_url) if db_url else database.engine
+    url = db_url or eng.url.render_as_string(hide_password=False)
+    try:
+        tables = set(sa_inspect(eng).get_table_names())
+    finally:
+        eng.dispose()
+    if tables:
+        return
+    migrate_to_head(url)
+
+
 def cmd_create_user(args: argparse.Namespace) -> int:
-    eng, db = _make_session(args.db_url)
+    _ensure_schema(args.db_url)
+    _, db = _make_session(args.db_url)
     try:
         existing = db.query(models.User).filter_by(email=args.email).first()
         if existing is not None:
             print(f"user {args.email} already exists ({existing.id})")
             return 1
-        models.Base.metadata.create_all(bind=eng)
         name = args.name or args.email.split("@", 1)[0]
         try:
             hashed = _hash_password(args.password)
@@ -256,6 +290,7 @@ def cmd_create_user(args: argparse.Namespace) -> int:
 
 
 def cmd_reset_password(args: argparse.Namespace) -> int:
+    _ensure_schema(args.db_url)
     _, db = _make_session(args.db_url)
     try:
         user = db.query(models.User).filter_by(email=args.email).first()

@@ -8,7 +8,14 @@ Covers, each against an isolated ``tmp_path`` sqlite file:
   as in-memory sqlite.
 - create-user creates a user; a duplicate email exits 1; an invalid
   (over-72-byte) password fails cleanly with exit 2 and no traceback.
-- reset-password rotates credentials (new verifies, old stops working).
+  It also brings a *totally empty* database to the alembic head itself
+  (``migrate_to_head``, not ``create_all`` — see ``manage._ensure_schema``),
+  so the first command on a fresh DB works and leaves a stamped schema;
+  a database that already has tables (including a create_all one) is left
+  alone.
+- reset-password rotates credentials (new verifies, old stops working);
+  on an empty database it reports "no such user" cleanly (exit 2, no
+  traceback) instead of dying on a missing table.
   NOTE: PR #76's reset-password takes only ``--email`` + new
   ``--password`` (there is no ``--old-password`` flag), so the
   "wrong credential" failure paths exercised here are: unknown user
@@ -102,11 +109,10 @@ def _seed(db_url: str, *extra: str) -> int:
 def _ensure_schema(db_url: str) -> None:
     """Create tables on a local engine (mirrors ``alembic upgrade head``).
 
-    manage.py assumes a migrated database: cmd_create_user queries the
-    users table BEFORE its own create_all, so on a totally empty sqlite
-    file it raises OperationalError instead of creating the user (found
-    while testing; left untouched per this task's test-only scope —
-    suggested follow-up: move create_all before the exists-check).
+    ``create-user`` and ``reset-password`` now bring an empty database to the
+    alembic head themselves (``manage._ensure_schema``), so the tests that pin
+    those commands on a fresh DB deliberately skip this helper. Other commands
+    still assume a migrated database, so their tests keep calling it.
     """
     eng = database._make_engine(db_url)
     try:
@@ -217,6 +223,49 @@ def test_create_user_and_duplicate(tmp_path, capsys):
     assert "already exists" in capsys.readouterr().out
 
 
+def test_create_user_on_empty_db_migrates_and_stamps(tmp_path, capsys):
+    """First run of create-user on a totally empty sqlite file must work.
+
+    Regression: cmd_create_user queried the users table BEFORE its own schema
+    step, so the first run on a fresh DB raised OperationalError
+    ("no such table: users") instead of creating the user.
+
+    The schema it leaves behind has to come from the alembic chain: a
+    create_all database has tables but no alembic_version row, which /readyz
+    refuses (schema_current: false) and `alembic upgrade head` later dies on.
+    """
+    url = _db_url(tmp_path, "empty_create.db")
+    # Deliberately NO _ensure_schema: this is the empty-DB path.
+    assert manage.main(
+        ["create-user", "--email", "fresh@example.com",
+         "--password", VALID_NEW_PASSWORD, "--db-url", url]
+    ) == 0
+    captured = capsys.readouterr()
+    assert "created user fresh@example.com" in captured.out
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
+    user = _get_user(url, "fresh@example.com")
+    assert user is not None
+    assert verify_password(VALID_NEW_PASSWORD, user.hashed_password)
+    assert _applied(url) == manage._alembic_heads()
+
+
+def test_create_user_still_works_on_an_existing_create_all_database(tmp_path, capsys):
+    """A database that already has tables is left alone, not migrated.
+
+    Existing dev databases built by create_all are unstamped; running the
+    alembic chain at them dies on "table already exists". They must keep
+    working with create-user (the repair is `manage.py stamp`).
+    """
+    url = _create_all_url(tmp_path, "createall_user.db")
+    assert manage.main(
+        ["create-user", "--email", "legacy@example.com",
+         "--password", VALID_NEW_PASSWORD, "--db-url", url]
+    ) == 0
+    assert "created user legacy@example.com" in capsys.readouterr().out
+    assert _get_user(url, "legacy@example.com") is not None
+
+
 def test_create_user_invalid_password_fails_cleanly(tmp_path, capsys):
     url = _db_url(tmp_path)
     _ensure_schema(url)
@@ -258,6 +307,23 @@ def test_reset_password_unknown_user_fails_cleanly(tmp_path, capsys):
     url = _db_url(tmp_path)
     assert _seed(url) == 0
     capsys.readouterr()
+    assert manage.main(
+        ["reset-password", "--email", "ghost@example.com",
+         "--password", VALID_NEW_PASSWORD, "--db-url", url]
+    ) == 2
+    captured = capsys.readouterr()
+    assert "no such user" in captured.err
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
+
+
+def test_reset_password_on_empty_db_fails_cleanly(tmp_path, capsys):
+    """An empty database answers "no such user" — not "no such table".
+
+    Before the schema step, the query ran against a database with no tables and
+    raised OperationalError out of ``manage.main``.
+    """
+    url = _db_url(tmp_path, "empty_reset.db")
     assert manage.main(
         ["reset-password", "--email", "ghost@example.com",
          "--password", VALID_NEW_PASSWORD, "--db-url", url]
