@@ -52,15 +52,11 @@ function PageTreeNode({ page, pages, selectedId, onSelect, depth }: PageTreeNode
     <button
       type='button'
       onClick={() => onSelect(page.id)}
-      className={cn(
-        'flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pr-2 text-left text-sm transition-colors',
-        selectedId === page.id
-          ? 'bg-accent text-accent-foreground'
-          : 'text-foreground hover:bg-muted hover:text-foreground'
-      )}
+      data-active={selectedId === page.id ? 'true' : undefined}
+      className='orbit-tree-row flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pr-2 text-left text-sm'
       style={{ paddingLeft: `${depth * 12 + 8}px` }}
     >
-      <Icons.page className='size-4 shrink-0 text-muted-foreground' />
+      <Icons.page className='text-muted-foreground size-4 shrink-0' />
       <span className='truncate'>{page.title}</span>
     </button>
   );
@@ -73,7 +69,7 @@ function PageTreeNode({ page, pages, selectedId, onSelect, depth }: PageTreeNode
     <Collapsible open={open} onOpenChange={setOpen}>
       <div className='flex items-center'>
         <CollapsibleTrigger
-          className='flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
+          className='text-muted-foreground hover:bg-primary/10 hover:text-primary flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors'
           onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
             e.stopPropagation();
             setOpen((v) => !v);
@@ -140,15 +136,14 @@ export function PageTreeList({ pages, selectedId, onSelect }: Omit<PageTreeProps
 export function PageTree({ pages, selectedId, onSelect, className }: PageTreeProps) {
   return (
     <div
-      className={cn(
-        'border-border/50 bg-background/70 flex h-full flex-col overflow-hidden rounded-2xl border backdrop-blur-xl',
-        className
-      )}
+      className={cn('glass orbit-panel orbit-card flex h-full flex-col overflow-hidden', className)}
     >
-      <div className='border-b px-3 py-2.5 font-medium text-sm'>Pages</div>
+      <div className='orbit-display border-b border-border/50 px-3 py-2.5 text-xs font-semibold tracking-[0.14em] uppercase'>
+        Pages
+      </div>
       <ScrollArea className='flex-1 px-2 py-2'>
         {pages.length === 0 ? (
-          <div className='px-2 py-4 text-center text-sm text-muted-foreground'>No pages yet.</div>
+          <div className='text-muted-foreground px-2 py-4 text-center text-sm'>No pages yet.</div>
         ) : (
           <PageTreeList pages={pages} selectedId={selectedId} onSelect={onSelect} />
         )}

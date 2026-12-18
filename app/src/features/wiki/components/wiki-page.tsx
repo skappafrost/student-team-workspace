@@ -122,21 +122,21 @@ export default function WikiPage() {
     <PageContainer pageTitle='Wiki' pageDescription='Browse workspace pages and documentation.'>
       <div
         className={cn(
-          'relative grid h-[calc(100dvh-10rem)] w-full gap-3 overflow-hidden rounded-2xl border border-border/50 bg-background/70 p-3 backdrop-blur-xl sm:p-4 lg:grid-cols-[320px_1fr] lg:rounded-3xl'
+          'glass orbit-panel orbit-card relative grid h-[calc(100dvh-10rem)] w-full gap-3 overflow-hidden p-3 sm:p-4 lg:grid-cols-[320px_1fr]'
         )}
       >
         {isLoading ? (
           <div className='flex flex-col gap-4 p-2'>
-            <Skeleton className='h-8 w-1/2' />
-            <Skeleton className='h-6 w-full' />
-            <Skeleton className='h-6 w-full' />
-            <Skeleton className='h-6 w-full' />
+            <Skeleton className='bg-primary/10 h-8 w-1/2 rounded-lg' />
+            <Skeleton className='bg-foreground/5 h-6 w-full rounded-lg' />
+            <Skeleton className='bg-foreground/5 h-6 w-full rounded-lg' />
+            <Skeleton className='bg-foreground/5 h-6 w-full rounded-lg' />
           </div>
         ) : listQuery.isError ? (
-          <Empty className='border py-16'>
+          <Empty className='glass orbit-card border-0 py-16'>
             <EmptyHeader>
-              <EmptyMedia variant='icon' className='size-12 rounded-full'>
-                <Icons.warning className='size-6' />
+              <EmptyMedia variant='icon' className='glass orbit-pill size-12'>
+                <Icons.warning className='text-destructive size-6' />
               </EmptyMedia>
               <EmptyTitle>Failed to load pages</EmptyTitle>
               <EmptyDescription>

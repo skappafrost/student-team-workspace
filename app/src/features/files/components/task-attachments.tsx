@@ -30,11 +30,12 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
   return (
     <div className='flex flex-col gap-2'>
       <div className='flex items-center justify-between'>
-        <span className='text-sm font-medium'>Attachments</span>
+        <span className='orbit-display text-sm font-medium tracking-tight'>Attachments</span>
         <Button
           type='button'
           variant='outline'
           size='sm'
+          className='hover:border-primary/50 hover:text-primary'
           disabled={upload.isPending}
           onClick={() => inputRef.current?.click()}
         >
@@ -49,20 +50,24 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
           onChange={onPick}
         />
       </div>
-      <Separator />
+      <Separator className='bg-border/50' />
       {(files ?? []).length === 0 ? (
-        <p className='text-sm text-muted-foreground'>No files attached to this task.</p>
+        <p className='text-muted-foreground text-sm'>No files attached to this task.</p>
       ) : (
         <ul className='flex flex-col gap-1'>
           {(files ?? []).map((f) => (
-            <li key={f.id} className='flex items-center justify-between gap-2 text-sm'>
+            <li
+              key={f.id}
+              className='orbit-file-row flex items-center justify-between gap-2 rounded-lg border border-border/40 px-2 py-1 text-sm'
+            >
               <span className='truncate'>{f.name}</span>
-              <span className='flex items-center gap-2 text-muted-foreground'>
+              <span className='text-muted-foreground flex items-center gap-2'>
                 <span className='text-xs'>{formatSize(f.size)}</span>
                 <Button
                   type='button'
                   variant='ghost'
                   size='sm'
+                  className='hover:text-primary'
                   onClick={() => download.mutate(f)}
                   aria-label={`Download ${f.name}`}
                 >

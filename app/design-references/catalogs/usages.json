@@ -491,6 +491,42 @@
       "adaptation": "globals.css adds .orbit-chat-item, .orbit-bubble-*, .orbit-composer:focus-within, .orbit-chip-{cyan,violet,amber,mint,rose}, .orbit-kanban-column/card/board under the existing .glass/.glow-border/.orbit-panel/.orbit-pill/.orbit-card/.orbit-display/.text-glow utilities; every colour is derived from var(--primary), var(--accent), var(--card), var(--foreground) or var(--chart-1..5) (no hardcoded hex). CalendarView wraps react-day-picker's single .table-fixed w-full <table> in a glass card and keeps its 7-column geometry, day-button + first-span date markup and the single header 'New event' button intact.",
       "status": "implemented",
       "evidence": "app/src/styles/globals.css; app/src/features/calendar/components/calendar-view.tsx; app/src/features/calendar/components/calendar-page.tsx; app/src/features/chat/components/chat-page.tsx; app/src/features/chat/components/message-input.tsx; app/src/features/kanban/components/board-column.tsx"
+    },
+    {
+      "slice": "Orbit inner views — projects filter tabs",
+      "visual": "status filter pill glides between All / Active / Completed / Archived tabs when the filter changes",
+      "source_id": "motion__react-layout-animations",
+      "source_url": "https://motion.dev/docs/react-layout-animations",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "`layoutId` shared-element transitions (a single indicator element rendered per active tab with the same `layoutId`), `<LayoutGroup id='…'>` to namespace the shared layout, and the `layout` prop for list re-ordering — spring transition `{ type: 'spring', stiffness: 420, damping: 34 }`.",
+      "adaptation": "projects-page.tsx StatusFilterPills wraps the existing role='tablist' / role='tab' / aria-selected buttons in LayoutGroup and renders one motion.span pill with layoutId='project-status-indicator' inside the active tab (absolute inset-0 -z-10 rounded-full bg-primary + primary glow); useReducedMotion() swaps the motion.span for a static span so no layout animation runs. project-list.tsx puts layout on each motion.div card so remaining cards glide when the filtered set changes; tab labels, aria-selected and role='tab' are unchanged.",
+      "status": "implemented",
+      "evidence": "app/src/features/projects/components/projects-page.tsx; app/src/features/projects/components/project-list.tsx"
+    },
+    {
+      "slice": "Orbit inner views — projects list transitions",
+      "visual": "project cards fade/rise in and fade out as the status filter adds or removes them, and the filtered-empty message cross-fades between filters",
+      "source_id": "motion__react-animate-presence",
+      "source_url": "https://motion.dev/docs/react-animate-presence",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "`<AnimatePresence mode='popLayout' initial={false}>` around keyed motion.div children with `initial`/`animate`/`exit` transform+opacity states (y 12→0, scale 0.98→1 / exit y -8, scale 0.96), and `<AnimatePresence mode='wait'>` for the keyed filtered-empty paragraph.",
+      "adaptation": "project-list.tsx wraps the mapped project cards in AnimatePresence popLayout so exiting cards leave layout flow and the rest animate position with `layout`; transitions are clamped to opacity/transform and short-circuited via useReducedMotion() (initial=false, duration 0, layout=false). projects-page.tsx keys the existing `No {statusFilter} projects in this workspace.` paragraph by statusFilter inside AnimatePresence wait mode; copy and the ProjectList empty state are untouched.",
+      "status": "implemented",
+      "evidence": "app/src/features/projects/components/project-list.tsx; app/src/features/projects/components/projects-page.tsx"
+    },
+    {
+      "slice": "Orbit inner views — wiki, files, deadlines, projects glass surfaces",
+      "visual": "glass wiki sidebar/tree/viewer/history sheet, glass file table/upload dropzone with token-coloured file icon tiles, glass deadline bucket panels with destructive/chart-token accents, and glass project cards with tilt + hover glow",
+      "source_id": "design-system__tailwindcss",
+      "source_url": "https://tailwindcss.com/docs/background-color",
+      "source_path": null,
+      "license": "MIT (Tailwind CSS)",
+      "took": "translucent token fills mixed with transparent (color-mix(in oklch, var(--token) N%, transparent)) over blur, inset edge highlights, and primary/destructive/chart-token glow shadows on hover; composing the existing .glass / .glow-border / .orbit-panel / .orbit-card / .orbit-pill / .orbit-display / .orbit-chip-* utilities rather than adding new colours.",
+      "adaptation": "globals.css adds .orbit-tree-row (hover/active primary accent), .orbit-dropzone (drag-active primary ring/glow), .orbit-file-row (hover glow + inset bar), .orbit-deadline-panel / .orbit-deadline-heading / .orbit-deadline-task (overdue via var(--destructive), done via var(--chart-4), today/week via chart-3/chart-1, hover lift), and .orbit-project-card (hover lift + glow), all with a prefers-reduced-motion guard. No hardcoded hex: colours come from --primary, --destructive, --card, --foreground, --muted-foreground and --chart-1..5. Wiki keeps data-testid='page-tree', the exact empty-state copy/measure ('Select a page', 'Pick a page from the list on the left', 'No pages yet'/'No pages match', slug + 'Untitled page'), the History button/version sheet and the createPage mutation; Files keeps the same table rows, Download/Delete/Share labels and uploader dialog texts; Deadlines keeps 'My deadlines', bucket labels and task texts; Projects keeps 'Projects', tab labels, card texts and 'New project'. Project cards wrap the existing Card in TiltCard maxTilt=4; status badges use .orbit-chip-* tokens instead of hardcoded emerald/amber/blue.",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css; app/src/features/wiki/components/wiki-page.tsx; app/src/features/wiki/components/wiki-sidebar.tsx; app/src/features/wiki/components/page-tree.tsx; app/src/features/wiki/components/page-viewer.tsx; app/src/features/wiki/components/page-history-sheet.tsx; app/src/features/files/components/file-list.tsx; app/src/features/files/components/file-uploader.tsx; app/src/features/files/components/share-file-dialog.tsx; app/src/features/files/components/task-attachments.tsx; app/src/features/deadlines/components/deadlines-page.tsx; app/src/features/projects/components/projects-page.tsx; app/src/features/projects/components/project-list.tsx; app/src/features/projects/components/create-project-dialog.tsx"
     }
   ],
   "_gaps": [

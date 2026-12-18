@@ -14,6 +14,7 @@ import {
   EmptyMedia,
   EmptyTitle
 } from '@/components/ui/empty';
+import { cn } from '@/lib/utils';
 import { myTasksQueryOptions } from '../queries';
 import { DueBucket, MyTask } from '../types';
 
@@ -35,29 +36,20 @@ const SECTIONS: Array<{
   bucket: DueBucket;
   title: string;
   hint: string;
-  accent: string;
 }> = [
-  {
-    bucket: 'overdue',
-    title: 'Overdue',
-    hint: 'Past due — handle these first',
-    accent: 'text-destructive'
-  },
-  {
-    bucket: 'today',
-    title: 'Today',
-    hint: 'Due before midnight',
-    accent: 'text-amber-600 dark:text-amber-400'
-  },
-  { bucket: 'week', title: 'This week', hint: 'Due within 7 days', accent: 'text-foreground' },
-  {
-    bucket: 'later',
-    title: 'Later',
-    hint: 'More than a week out',
-    accent: 'text-muted-foreground'
-  },
-  { bucket: 'none', title: 'No date', hint: 'No due date set', accent: 'text-muted-foreground' }
+  { bucket: 'overdue', title: 'Overdue', hint: 'Past due — handle these first' },
+  { bucket: 'today', title: 'Today', hint: 'Due before midnight' },
+  { bucket: 'week', title: 'This week', hint: 'Due within 7 days' },
+  { bucket: 'later', title: 'Later', hint: 'More than a week out' },
+  { bucket: 'none', title: 'No date', hint: 'No due date set' }
 ];
+
+const STATUS_CHIP: Record<string, string> = {
+  backlog: 'orbit-chip-amber',
+  todo: 'orbit-chip-cyan',
+  doing: 'orbit-chip-violet',
+  done: 'orbit-chip-mint'
+};
 
 function formatDue(due: string | null): string {
   if (!due) return '';
@@ -71,24 +63,36 @@ function formatDue(due: string | null): string {
   });
 }
 
-function TaskRow({ task }: { task: MyTask }) {
+function TaskRow({ task, bucket }: { task: MyTask; bucket: DueBucket }) {
+  const done = task.status === 'done';
   return (
-    <li className='flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-card px-3 py-2'>
-      <span className='text-sm font-medium'>{task.title}</span>
-      <span className='text-muted-foreground text-xs'>
-        {task.project_name} · {task.workspace_name}
-      </span>
-      <span className='ml-auto flex items-center gap-2'>
-        <Badge variant='outline' className='capitalize'>
-          {task.status}
-        </Badge>
-        {task.due_at ? (
-          <span className='text-muted-foreground flex items-center gap-1 text-xs'>
-            <Icons.clock className='size-3' />
-            {formatDue(task.due_at)}
-          </span>
-        ) : null}
-      </span>
+    <li
+      data-bucket={bucket}
+      data-done={done ? 'true' : undefined}
+      className='orbit-deadline-task rounded-xl border border-border/50 bg-card/50 px-3 py-2 backdrop-blur-sm'
+    >
+      <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+        <span className='orbit-deadline-title text-foreground text-sm font-medium'>
+          {task.title}
+        </span>
+        <span className='text-muted-foreground text-xs'>
+          {task.project_name} · {task.workspace_name}
+        </span>
+        <span className='ml-auto flex items-center gap-2'>
+          <Badge
+            variant='outline'
+            className={cn('orbit-chip capitalize', STATUS_CHIP[task.status] ?? 'orbit-chip-cyan')}
+          >
+            {task.status}
+          </Badge>
+          {task.due_at ? (
+            <span className='text-muted-foreground flex items-center gap-1 text-xs tabular-nums'>
+              <Icons.clock className='size-3' />
+              {formatDue(task.due_at)}
+            </span>
+          ) : null}
+        </span>
+      </div>
     </li>
   );
 }
@@ -112,10 +116,10 @@ export default function DeadlinesPage() {
       {isPending ? (
         <div className='text-muted-foreground text-sm'>Loading your tasks…</div>
       ) : isError ? (
-        <Empty className='border py-16'>
+        <Empty className='glass orbit-panel orbit-card border-0 py-16'>
           <EmptyHeader>
-            <EmptyMedia variant='icon' className='size-12 rounded-full'>
-              <Icons.warning className='size-6' />
+            <EmptyMedia variant='icon' className='glass orbit-pill size-12'>
+              <Icons.warning className='text-destructive size-6' />
             </EmptyMedia>
             <EmptyTitle>Failed to load tasks</EmptyTitle>
             <EmptyDescription>
@@ -129,31 +133,42 @@ export default function DeadlinesPage() {
           </EmptyContent>
         </Empty>
       ) : open.length === 0 ? (
-        <Empty className='py-16'>
+        <Empty className='glass orbit-panel orbit-card border-0 py-16'>
           <EmptyHeader>
-            <EmptyMedia variant='icon' className='size-12 rounded-full'>
-              <Icons.calendar className='size-6' />
+            <EmptyMedia variant='icon' className='glass orbit-pill size-12'>
+              <Icons.calendar className='text-primary size-6' />
             </EmptyMedia>
-            <EmptyTitle>Nothing on your plate</EmptyTitle>
+            <EmptyTitle className='orbit-display text-glow tracking-tight'>
+              Nothing on your plate
+            </EmptyTitle>
             <EmptyDescription>Enjoy the calm.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className='space-y-6'>
+        <div className='space-y-4'>
           {SECTIONS.map((section) => {
             const items = groups.get(section.bucket) ?? [];
             if (items.length === 0) return null;
             return (
-              <section key={section.bucket}>
+              <section
+                key={section.bucket}
+                data-bucket={section.bucket}
+                className='glass orbit-panel orbit-card orbit-deadline-panel p-3 sm:p-4'
+              >
                 <div className='mb-2 flex items-baseline gap-2'>
-                  <h2 className={`text-sm font-semibold ${section.accent}`}>{section.title}</h2>
+                  <h2
+                    data-bucket={section.bucket}
+                    className='orbit-display orbit-deadline-heading text-sm font-semibold tracking-tight'
+                  >
+                    {section.title}
+                  </h2>
                   <span className='text-muted-foreground text-xs'>
                     {items.length} · {section.hint}
                   </span>
                 </div>
                 <ul className='space-y-2'>
                   {items.map((task) => (
-                    <TaskRow key={task.id} task={task} />
+                    <TaskRow key={task.id} task={task} bucket={section.bucket} />
                   ))}
                 </ul>
               </section>

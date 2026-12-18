@@ -54,15 +54,15 @@ export function CreateProjectDialog({ onSubmit, isSubmitting }: CreateProjectDia
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className='gap-2'>
+          <Button className='gap-2 shadow-[0_0_28px_-10px_var(--primary)]'>
             <Icons.add className='size-4' />
             New project
           </Button>
         }
       />
-      <DialogContent className='sm:max-w-md'>
+      <DialogContent className='glass orbit-panel orbit-card sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Create project</DialogTitle>
+          <DialogTitle className='orbit-display tracking-tight'>Create project</DialogTitle>
           <DialogDescription>Add a new project to the current workspace.</DialogDescription>
         </DialogHeader>
         <form

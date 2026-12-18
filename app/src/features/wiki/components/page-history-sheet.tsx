@@ -53,14 +53,18 @@ export function PageHistorySheet({ page }: { page: WikiPage }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button variant='outline' size='sm'>
+          <Button
+            variant='outline'
+            size='sm'
+            className='hover:border-primary/50 hover:text-primary'
+          >
             History
           </Button>
         }
       />
-      <SheetContent className='flex w-full flex-col sm:max-w-lg'>
+      <SheetContent className='glass orbit-panel flex w-full flex-col sm:max-w-lg'>
         <SheetHeader>
-          <SheetTitle>Version history</SheetTitle>
+          <SheetTitle className='orbit-display tracking-tight'>Version history</SheetTitle>
           <SheetDescription>
             {versions.length} version{versions.length === 1 ? '' : 's'} of “{page.title}”
           </SheetDescription>
@@ -68,25 +72,24 @@ export function PageHistorySheet({ page }: { page: WikiPage }) {
 
         {historyQuery.isLoading ? (
           <div className='flex flex-col gap-2 px-4'>
-            <Skeleton className='h-10 w-full' />
-            <Skeleton className='h-10 w-full' />
-            <Skeleton className='h-10 w-full' />
+            <Skeleton className='bg-foreground/5 h-10 w-full rounded-lg' />
+            <Skeleton className='bg-foreground/5 h-10 w-full rounded-lg' />
+            <Skeleton className='bg-foreground/5 h-10 w-full rounded-lg' />
           </div>
         ) : versions.length === 0 ? (
           <p className='text-muted-foreground px-4 text-sm'>No history yet.</p>
         ) : (
           <div className='flex min-h-0 flex-1 gap-3 px-4 pb-4'>
-            <ul className='divide-border w-40 shrink-0 divide-y overflow-y-auto rounded-md border'>
+            <ul className='glass orbit-panel w-40 shrink-0 divide-y divide-border/50 overflow-y-auto rounded-xl'>
               {versions.map((v) => (
                 <li key={v.id}>
                   <button
                     type='button'
                     onClick={() => setSelected(v)}
-                    className={`w-full px-3 py-2 text-left text-xs hover:bg-muted ${
-                      selected?.id === v.id ? 'bg-muted font-medium' : ''
-                    }`}
+                    data-active={selected?.id === v.id ? 'true' : undefined}
+                    className='orbit-tree-row w-full px-3 py-2 text-left text-xs'
                   >
-                    <div>v{v.version}</div>
+                    <div className='font-medium'>v{v.version}</div>
                     <div className='text-muted-foreground truncate'>
                       {v.author_name ?? 'Unknown'}
                     </div>
@@ -100,8 +103,8 @@ export function PageHistorySheet({ page }: { page: WikiPage }) {
             <div className='flex min-h-0 flex-1 flex-col gap-2'>
               {selected ? (
                 <>
-                  <div className='text-sm font-medium'>{selected.title}</div>
-                  <div className='bg-muted/40 min-h-0 flex-1 overflow-y-auto rounded-md border p-3'>
+                  <div className='orbit-display text-sm font-medium'>{selected.title}</div>
+                  <div className='glass orbit-panel min-h-0 flex-1 overflow-y-auto rounded-xl p-3'>
                     <pre className='text-xs whitespace-pre-wrap'>
                       {selected.content || '(empty)'}
                     </pre>

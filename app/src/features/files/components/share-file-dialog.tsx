@@ -63,15 +63,19 @@ export function ShareFileDialog({ file }: { file: FileRecord }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant='outline' size='sm'>
+          <Button
+            variant='outline'
+            size='sm'
+            className='hover:border-primary/50 hover:text-primary'
+          >
             <Icons.share className='mr-1.5 h-4 w-4' />
             Share
           </Button>
         }
       />
-      <DialogContent className='sm:max-w-md'>
+      <DialogContent className='glass orbit-panel orbit-card sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Share to chat</DialogTitle>
+          <DialogTitle className='orbit-display tracking-tight'>Share to chat</DialogTitle>
           <DialogDescription>
             Post a link to &quot;{file.name}&quot; in a channel.
           </DialogDescription>

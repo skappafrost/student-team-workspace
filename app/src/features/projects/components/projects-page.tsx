@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import PageContainer from '@/components/layout/page-container';
 import { ProjectList } from './project-list';
 import { CreateProjectDialog } from './create-project-dialog';
@@ -27,26 +28,49 @@ function StatusFilterPills({
   value: StatusFilter;
   onChange: (value: StatusFilter) => void;
 }) {
+  const shouldReduceMotion = useReducedMotion() === true;
+
   return (
-    <div role='tablist' aria-label='Filter projects by status' className='flex flex-wrap gap-1.5'>
-      {STATUS_FILTERS.map((filter) => (
-        <button
-          key={filter.value}
-          type='button'
-          role='tab'
-          aria-selected={value === filter.value}
-          onClick={() => onChange(filter.value)}
-          className={cn(
-            'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-            value === filter.value
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground'
-          )}
-        >
-          {filter.label}
-        </button>
-      ))}
-    </div>
+    <LayoutGroup id='project-status-filter'>
+      <div
+        role='tablist'
+        aria-label='Filter projects by status'
+        className='glass orbit-pill inline-flex flex-wrap items-center gap-1 p-1'
+      >
+        {STATUS_FILTERS.map((filter) => {
+          const active = value === filter.value;
+          return (
+            <button
+              key={filter.value}
+              type='button'
+              role='tab'
+              aria-selected={active}
+              onClick={() => onChange(filter.value)}
+              className={cn(
+                'orbit-pill focus-visible:ring-primary/60 relative isolate px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {active &&
+                (shouldReduceMotion ? (
+                  <span
+                    aria-hidden='true'
+                    className='bg-primary absolute inset-0 -z-10 rounded-full'
+                  />
+                ) : (
+                  <motion.span
+                    aria-hidden='true'
+                    layoutId='project-status-indicator'
+                    className='bg-primary absolute inset-0 -z-10 rounded-full shadow-[0_0_24px_-6px_var(--primary)]'
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                ))}
+              <span className='relative'>{filter.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </LayoutGroup>
   );
 }
 
@@ -57,6 +81,7 @@ export default function ProjectsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const shouldReduceMotion = useReducedMotion() === true;
 
   const filteredProjects =
     statusFilter === 'all'
@@ -97,6 +122,9 @@ export default function ProjectsPage() {
     }
   };
 
+  const showFilteredEmpty =
+    !loadError && !isLoading && projects.length > 0 && filteredProjects.length === 0;
+
   return (
     <PageContainer
       pageTitle='Projects'
@@ -109,7 +137,7 @@ export default function ProjectsPage() {
       {loadError ? (
         <div
           role='alert'
-          className='border-destructive/30 bg-destructive/5 flex items-start gap-3 rounded-lg border p-4'
+          className='glass orbit-panel orbit-card border-destructive/30 flex items-start gap-3 p-4'
         >
           <Icons.alertCircle className='text-destructive mt-0.5 size-5 shrink-0' />
           <div className='flex-1'>
@@ -120,10 +148,19 @@ export default function ProjectsPage() {
             Retry
           </Button>
         </div>
-      ) : !isLoading && projects.length > 0 && filteredProjects.length === 0 ? (
-        <p className='text-muted-foreground py-12 text-center text-sm'>
-          No {statusFilter} projects in this workspace.
-        </p>
+      ) : showFilteredEmpty ? (
+        <AnimatePresence mode='wait' initial={false}>
+          <motion.p
+            key={`empty-${statusFilter}`}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
+            className='text-muted-foreground py-12 text-center text-sm'
+          >
+            No {statusFilter} projects in this workspace.
+          </motion.p>
+        </AnimatePresence>
       ) : (
         <ProjectList
           projects={filteredProjects}

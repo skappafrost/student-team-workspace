@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -11,21 +12,32 @@ import {
   EmptyTitle
 } from '@/components/ui/empty';
 import { Icons } from '@/components/icons';
+import TiltCard from '@/components/orbit/tilt-card';
+import { cn } from '@/lib/utils';
 import { Project, ProjectStatus } from '../types';
 
+const STATUS_CHIP: Record<ProjectStatus, string> = {
+  active: 'orbit-chip-mint',
+  archived: 'orbit-chip-amber',
+  completed: 'orbit-chip-cyan'
+};
+
 function StatusBadge({ status }: { status: ProjectStatus }) {
-  const variant: Record<ProjectStatus, { icon: keyof typeof Icons; className: string }> = {
-    active: { icon: 'check', className: 'bg-emerald-500/10 text-emerald-500' },
-    archived: { icon: 'archive', className: 'bg-amber-500/10 text-amber-500' },
-    completed: { icon: 'check', className: 'bg-blue-500/10 text-blue-500' }
+  const variant: Record<ProjectStatus, { icon: keyof typeof Icons; chip: string }> = {
+    active: { icon: 'check', chip: STATUS_CHIP.active },
+    archived: { icon: 'archive', chip: STATUS_CHIP.archived },
+    completed: { icon: 'circleCheck', chip: STATUS_CHIP.completed }
   };
 
-  const { icon, className } = variant[status] ?? variant.active;
+  const { icon, chip } = variant[status] ?? variant.active;
   const Icon = Icons[icon];
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${className}`}
+      className={cn(
+        'orbit-chip orbit-pill inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium',
+        chip
+      )}
     >
       <Icon className='size-3.5' />
       {status}
@@ -35,22 +47,26 @@ function StatusBadge({ status }: { status: ProjectStatus }) {
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <Card className='transition-colors hover:bg-muted/20'>
-      <CardHeader className='pb-2'>
-        <div className='flex items-start justify-between gap-3'>
-          <CardTitle className='line-clamp-1 text-base'>{project.name}</CardTitle>
-          <StatusBadge status={project.status} />
-        </div>
-        <CardDescription className='line-clamp-2'>
-          {project.description || 'No description'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className='pt-0 text-xs text-muted-foreground'>
-        <div className='flex items-center gap-4'>
-          <span>Created {new Date(project.created_at).toLocaleDateString()}</span>
-        </div>
-      </CardContent>
-    </Card>
+    <TiltCard maxTilt={4} className='h-full'>
+      <Card className='glass orbit-panel orbit-card glow-border orbit-project-card h-full ring-0'>
+        <CardHeader className='pb-2'>
+          <div className='flex items-start justify-between gap-3'>
+            <CardTitle className='orbit-display text-glow line-clamp-1 text-base tracking-tight'>
+              {project.name}
+            </CardTitle>
+            <StatusBadge status={project.status} />
+          </div>
+          <CardDescription className='line-clamp-2'>
+            {project.description || 'No description'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className='text-muted-foreground pt-0 text-xs'>
+          <div className='flex items-center gap-4'>
+            <span>Created {new Date(project.created_at).toLocaleDateString()}</span>
+          </div>
+        </CardContent>
+      </Card>
+    </TiltCard>
   );
 }
 
@@ -58,11 +74,11 @@ function ProjectGridSkeleton() {
   return (
     <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
       {Array.from({ length: 6 }).map((_, i) => (
-        <Card key={i} className='h-40'>
+        <Card key={i} className='glass orbit-panel orbit-card h-40 ring-0'>
           <CardHeader className='pb-2'>
-            <Skeleton className='h-5 w-3/5' />
-            <Skeleton className='mt-2 h-4 w-full' />
-            <Skeleton className='mt-1 h-4 w-4/5' />
+            <Skeleton className='bg-primary/10 h-5 w-3/5 rounded-lg' />
+            <Skeleton className='bg-foreground/5 mt-2 h-4 w-full rounded-lg' />
+            <Skeleton className='bg-foreground/5 mt-1 h-4 w-4/5 rounded-lg' />
           </CardHeader>
         </Card>
       ))}
@@ -78,18 +94,22 @@ export interface ProjectListProps {
 }
 
 export function ProjectList({ projects, isLoading, emptyAction }: ProjectListProps) {
+  const shouldReduceMotion = useReducedMotion() === true;
+
   if (isLoading) {
     return <ProjectGridSkeleton />;
   }
 
   if (projects.length === 0) {
     return (
-      <Empty className='border py-16'>
+      <Empty className='glass orbit-panel orbit-card border-0 py-16'>
         <EmptyHeader>
-          <EmptyMedia variant='icon' className='size-12 rounded-full'>
-            <Icons.kanban className='size-6' />
+          <EmptyMedia variant='icon' className='glass orbit-pill size-12'>
+            <Icons.kanban className='text-primary size-6' />
           </EmptyMedia>
-          <EmptyTitle>No projects yet</EmptyTitle>
+          <EmptyTitle className='orbit-display text-glow tracking-tight'>
+            No projects yet
+          </EmptyTitle>
           <EmptyDescription>
             Create your first project to start organizing work for this workspace.
           </EmptyDescription>
@@ -101,9 +121,29 @@ export function ProjectList({ projects, isLoading, emptyAction }: ProjectListPro
 
   return (
     <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-      {projects.map((project) => (
-        <ProjectCard key={project.id} project={project} />
-      ))}
+      <AnimatePresence mode='popLayout' initial={false}>
+        {projects.map((project, index) => (
+          <motion.div
+            key={project.id}
+            layout={!shouldReduceMotion}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : {
+                    duration: 0.24,
+                    ease: [0.16, 1, 0.3, 1],
+                    delay: Math.min(index, 6) * 0.02
+                  }
+            }
+            className='h-full'
+          >
+            <ProjectCard project={project} />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }

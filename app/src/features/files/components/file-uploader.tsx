@@ -84,40 +84,45 @@ export function FileUploader() {
     <Dialog open={open} onOpenChange={onClose}>
       <DialogTrigger
         render={
-          <Button type='button'>
+          <Button type='button' className='shadow-[0_0_28px_-10px_var(--primary)]'>
             <Icons.add className='mr-2 h-4 w-4' />
             Upload file
           </Button>
         }
       />
-      <DialogContent className='sm:max-w-md'>
+      <DialogContent className='glass orbit-panel orbit-card sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Upload file</DialogTitle>
+          <DialogTitle className='orbit-display tracking-tight'>Upload file</DialogTitle>
           <DialogDescription>Choose a file or drag it into the drop zone below.</DialogDescription>
         </DialogHeader>
         <div
           role='button'
           tabIndex={0}
           aria-label='File drop zone'
+          data-drag-active={dragActive ? 'true' : undefined}
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
           onDrop={onDrop}
           onClick={() => inputRef.current?.click()}
           onKeyDown={onKeyDown}
           className={cn(
-            'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 transition-colors',
-            dragActive
-              ? 'border-primary bg-primary/5'
-              : 'border-muted-foreground/25 hover:border-muted-foreground/50'
+            'orbit-dropzone flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8'
           )}
         >
-          <Icons.upload className='h-10 w-10 text-muted-foreground' />
-          <div className='text-center text-sm text-muted-foreground'>
+          <span className='glass orbit-pill flex size-14 items-center justify-center'>
+            <Icons.upload
+              className={cn(
+                'size-8 transition-colors',
+                dragActive ? 'text-primary' : 'text-muted-foreground'
+              )}
+            />
+          </span>
+          <div className='text-muted-foreground text-center text-sm'>
             {selectedFile ? (
-              <span className='font-medium text-foreground'>{selectedFile.name}</span>
+              <span className='text-foreground font-medium'>{selectedFile.name}</span>
             ) : (
               <>
-                <span className='font-medium text-foreground'>Drag & drop</span> or click to choose
+                <span className='text-foreground font-medium'>Drag & drop</span> or click to choose
                 a file
               </>
             )}
