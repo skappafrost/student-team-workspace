@@ -3,7 +3,7 @@
 > **Ngày cập nhật:** 17/12/2026 (GMT+7)
 > **Trạng thái:** 🚀 **`v1.0.0` (local-first) đã release 11/12/2026 và đang chạy thật trên máy này** (bản production build, xem §0.1). Gate của `RELEASE-CHECKLIST.md` §5 đã chạy và ghi lại ở §6 với số đo thật. Audit 16/10: **46/46 finding đã đóng**. Đóng băng 20/09/2026 đã được thay bằng ba wave: `integration/resume-2` (25/11), `integration/resume-3` (10/12) và các nhánh `fix/*` + `harden/*` của 11/12 (`1045814`, `0a410ef`, `efcd513`, `939f2da`).
 > **Repo:** `skappafrost/student-team-workspace`, public, GitHub Flow (`feat/*` + `harden/*` branches → draft PR → Skappa squash-merge)
-> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1017 passed / 70 file** (SQLite, 17/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **62 passed / 13 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · `cd app && bunx playwright test --workers=1` → **65 passed / 28 spec file** (12.4 phút; một lần chạy trước đó timeout `presence-dot` ở dev server Windows, chạy lẻ pass 24.1s) · CI **6/6 job + CodeQL** trên `939f2da` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm Next dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
+> **Verified on:** `cd backend && .venv/Scripts/python -m pytest -q` → **1017 passed / 70 file** (SQLite, 17/12/2026; `test_manage.py::test_seed_demo_fresh_recreates_sqlite_file` vẫn là flake Windows tmp-file-lock, xanh trên CI Linux) · `alembic heads` = 1 (`r3_authorship_fks`) · `alembic upgrade head` trên file SQLite trắng → 21 bảng, version đúng head · `cd app && bun test tests-unit` → **62 passed / 13 file** · `bunx oxlint --deny-warnings src` → 0 · `bun run typecheck` → sạch · `bun run build` → exit 0 · CI `frontend-e2e` trên `main` @ `34b4e93` (run 50271153836, 18/12/2026) → **64 passed + 3 flaky (pass lại ở retry #1) = 67 test / 30 spec file** (9.7 phút) · CI **6/6 job** trên `34b4e93` (`ruff`, `backend`, `backend-pg`, `frontend`, `frontend-e2e`, `demo-pack`; `workers=1` vì 4 worker làm dev server crash — số đo 4/2/1 ghi trong `app/playwright.config.ts`). Chạy lại lệnh trước khi quote.
 
 ---
 
@@ -36,7 +36,7 @@ Bề mặt bị ảnh hưởng trong repo: `app/src/hooks/use-data-table.ts` (n�
 
 **Flake `presence-dot` đã sửa gốc, không phải retry.** Ma trận 11 theme × 2 mode từng đỏ 3/4 lần chạy full suite, luôn đúng 120s bên trong `page.goto` và đổi theme mỗi lần; chạy lẻ thì 24/24. Nghĩa là trần thời gian đang đo dev server (compile route theo yêu cầu), không đo màu. Đã nâng lên 240s — assertion giữ nguyên, route chết thật vẫn fail — PR #256.
 
-**Phase 4 (17/12/2026) — hai Dependabot major đã quyết định xong.** #193 (TypeScript 7.0.2) và #194 (`@tanstack/react-table` 9.2.4) đã đóng kèm comment; `ignore` major cho đúng hai package đã vào `.github/dependabot.yml` (nhánh `chore/deps/major-decisions`). Quay lại khi đủ điều kiện: **issue #262** (TypeScript 7 — `openapi-typescript@7.13.0`, latest, vẫn `peerDependencies: typescript ^5.x`, đo lại 17/12/2026) và **issue #263** (react-table 9 — scope migration: `use-data-table.ts`, `types/data-table.ts`, 7 file `data-table*.tsx`). **E2E cho #258:** CI `frontend-e2e` xanh trên nhánh #258 (`32cc234`) — toàn bộ suite gồm 2 spec mới; chạy lại local full suite trong phiên này không cho số đáng tin: `dev:webpack` trên Windows chết giữa chừng (`script "dev:webpack" exited with code 9`), còn chạy với production build thì 64/67 pass — 3 test realtime fail vì SSR trả empty state trước khi presence socket kịp mở (probe xác nhận: socket mở trước thì `notification_created` tới và UI hiện; suite này viết cho dev server).
+**Phase 4 (17/12/2026) — hai Dependabot major đã quyết định xong.** #193 (TypeScript 7.0.2) và #194 (`@tanstack/react-table` 9.2.4) đã đóng kèm comment; `ignore` major cho đúng hai package đã vào `.github/dependabot.yml` (nhánh `chore/deps/major-decisions`). Quay lại khi đủ điều kiện: **issue #262** (TypeScript 7 — `openapi-typescript@7.13.0`, latest, vẫn `peerDependencies: typescript ^5.x`, đo lại 17/12/2026) và **issue #263** (react-table 9 — scope migration: `use-data-table.ts`, `types/data-table.ts`, 7 file `data-table*.tsx`). **E2E sau khi Phase 1 land (18/12/2026):** CI `frontend-e2e` trên `main` @ `34b4e93` (run 50271153836) chạy đủ suite Playwright: **64 passed + 3 flaky (pass lại ở retry #1) = 67 test / 30 spec file**, 9.7 phút, 6/6 job xanh. (Chạy local trong phiên 17/12 không cho số đáng tin: `dev:webpack` trên Windows chết giữa chừng `exited with code 9`; với production build 64/67 — 3 test realtime cần dev server.) **Đã merge 17–18/12:** #258, #259, #260, #261, #264 → `main` @ `34b4e93`.
 
 ---
 
@@ -143,7 +143,7 @@ Từ notes của anh trên gallery (`design-reference-my-notes.json`, 51 favorit
 
 > ⚠️ **Caveat khi verify bằng `git log`:** repo merge theo kiểu squash, nên **commit hash ≠ merge commit của PR**. Muốn biết PR nào đã landing, dùng `gh pr view <N> --json number,state,mergeCommit` — đừng kết luận từ `git log --oneline`. Chính hiểu nhầm này làm tài liệu cũ ghi sai trạng thái #123–#159 là "đang mở" cả tuần sau khi chúng đã merge.
 
-**Test baseline hiện tại (17/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **1017 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **62 tests / 13 file**, và `cd app && bunx playwright test --workers=1` → **65 tests / 28 spec file** (đo 11/12/2026, chưa chạy lại từ đó; #258 thêm 2 spec khi merge). Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
+**Test baseline hiện tại (17/12/2026):** `cd backend && .venv/Scripts/python -m pytest -q` → **1017 tests / 70 file** (SQLite), `cd app && bun test tests-unit` → **62 tests / 13 file**, và `cd app && bunx playwright test --workers=1` → **67 tests / 30 spec file** (CI run 50271153836 trên `34b4e93`: 64 passed + 3 flaky ở retry, 18/12/2026). Cả ba con số đổi theo từng PR — chạy lại lệnh trước khi quote, đừng tin dòng này.
 
 ---
 
@@ -155,7 +155,7 @@ stw/                           ← monorepo (git, branch main — lấy sha bằ
 │   ├── src/app/dashboard/     ← overview, kanban, chat, calendar, wiki, files, settings
 │   ├── src/app/api/          ← BFF route handlers (proxy session cookie → backend)
 │   ├── src/features/         ← chat (WS hook), calendar, projects, kanban…
-│   ├── tests/                ← 28 Playwright spec + helpers, 65 test (CI `frontend-e2e`)
+│   ├── tests/                ← 30 Playwright spec + helpers, 67 test (CI `frontend-e2e`)
 │   └── design-references/    ← usages.json: ledger adaptation theo Zero Native Design Rule
 ├── backend/                   ← FastAPI + Alembic + Docker Compose
 │   ├── routers/              ← 15 domain routers (thêm presence), 51 HTTP paths + 2 WS routes
