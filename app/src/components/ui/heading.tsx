@@ -9,16 +9,18 @@ interface HeadingProps {
 
 export function Heading({ title, description, infoContent }: HeadingProps) {
   return (
-    <div>
+    <div className='min-w-0'>
       <div className='flex items-center gap-2'>
-        <h1 className='text-3xl font-bold tracking-tight'>{title}</h1>
+        <h1 className='orbit-display text-3xl font-semibold tracking-tight'>{title}</h1>
         {infoContent && (
           <div className='pt-1'>
             <InfoButton content={infoContent} />
           </div>
         )}
       </div>
-      <p className='text-muted-foreground text-sm'>{description}</p>
+      <p className='text-muted-foreground mt-1.5 max-w-2xl text-xs leading-snug font-medium tracking-wide'>
+        {description}
+      </p>
     </div>
   );
 }

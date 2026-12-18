@@ -704,6 +704,108 @@
 }
 
 /* ============================================================
+   Orbit shell — floating glass header, glass sidebar rail
+   ============================================================ */
+
+.orbit-shell-header {
+  /* rounded-2xl; declared after .glass so it beats .glass's var(--radius). */
+  border-radius: 1rem;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.orbit-shell-header.orbit-shell-header-scrolled {
+  background-color: color-mix(in oklch, var(--background) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 18px 44px -24px rgb(0 0 0 / 0.65),
+    0 0 36px -18px color-mix(in oklch, var(--primary) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-shell-header :is(button, a, [role='combobox']) {
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .orbit-shell-header :is(button, a, [role='combobox']):hover {
+    transform: translateY(-1px);
+  }
+}
+
+[data-theme='orbit'] .orbit-panel {
+  background-color: color-mix(in oklch, var(--card) 68%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+[data-theme='orbit'] .orbit-sidebar-rail {
+  background:
+    radial-gradient(
+      120% 80% at 15% 0%,
+      color-mix(in oklch, var(--primary) 14%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--sidebar) 78%, transparent),
+      color-mix(in oklch, var(--sidebar) 90%, transparent)
+    );
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    inset -1px 0 0 var(--sidebar-border),
+    18px 0 40px -34px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+[data-theme='orbit'] .orbit-sidebar-rail [data-slot='sidebar-group-label'] {
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--sidebar-foreground) 55%, transparent);
+}
+
+[data-theme='orbit'] .orbit-sidebar-item {
+  position: relative;
+  border-radius: 0.65rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+[data-theme='orbit'] .orbit-sidebar-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -18px color-mix(in oklch, var(--sidebar-primary) 85%, transparent);
+}
+
+[data-theme='orbit'] .orbit-sidebar-item[data-active] {
+  background-color: color-mix(in oklch, var(--sidebar-primary) 16%, transparent);
+  color: var(--sidebar-accent-foreground);
+  box-shadow:
+    inset 2px 0 0 var(--sidebar-primary),
+    0 0 24px -12px var(--sidebar-primary);
+}
+
+[data-theme='orbit'] .orbit-sidebar-item[data-active] svg {
+  color: var(--sidebar-primary);
+  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--sidebar-primary) 60%, transparent));
+}
+
+[data-theme='orbit'] [data-slot='sidebar-rail']:hover::after {
+  background: linear-gradient(180deg, transparent, var(--sidebar-primary), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='orbit'] .orbit-sidebar-item:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
    Orbit landing — display face, pill/card radii, CSS orb fallback
    ============================================================ */
 

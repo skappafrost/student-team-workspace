@@ -59,13 +59,19 @@ export default function PageContainer({
   return (
     <div className='flex flex-1 flex-col px-4 pt-2 pb-4 md:px-6 md:pt-4'>
       {hasHeader && (
-        <div className='mb-4 flex items-start justify-between gap-4'>
-          <Heading
-            title={pageTitle ?? ''}
-            description={pageDescription ?? ''}
-            infoContent={infoContent}
+        <div className='mb-4'>
+          <div className='flex items-start justify-between gap-4'>
+            <Heading
+              title={pageTitle ?? ''}
+              description={pageDescription ?? ''}
+              infoContent={infoContent}
+            />
+            {pageHeaderAction && <div className='shrink-0'>{pageHeaderAction}</div>}
+          </div>
+          <div
+            aria-hidden='true'
+            className='from-primary/70 via-accent/60 mt-3 h-px w-full bg-linear-to-r to-transparent'
           />
-          {pageHeaderAction && <div className='shrink-0'>{pageHeaderAction}</div>}
         </div>
       )}
       {content}

@@ -359,6 +359,102 @@
       "adaptation": "globals.css .orbit-fallback-orb stacks four radial-gradients (specular highlight, violet, cyan, obsidian core) with layered box-shadows and two masked rings (.orbit-fallback-orb::before/::after). hero-section.tsx passes it as the next/dynamic loading placeholder and renders it directly when prefers-reduced-motion is set. Fully static — no keyframes — so it never animates under reduced motion.",
       "status": "implemented",
       "evidence": "app/src/styles/globals.css (.orbit-fallback-orb); app/src/components/landing/hero-section.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: tilt stat cards",
+      "visual": "pointer-tracked perspective tilt geometry (perspective(1200px) + rotateX/rotateY clamped to ±6°)",
+      "source_id": "web-platform__mdn-perspective",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/CSS/perspective",
+      "source_path": null,
+      "license": "CC-BY-SA-4.0 (MDN docs) — reference only, no code copied",
+      "took": "the perspective() / perspective property model: a 1200px viewer distance in front of the element, with rotateX and rotateY angles derived from the pointer offset from the card centre and clamped to a ±6° ceiling so edges never invert.",
+      "adaptation": "app/src/components/orbit/tilt-card.tsx renders a motion.div with transformPerspective: 1200; onPointerMove maps (clientX/clientY - rect) to clamped ±0.5 offsets and sets rotateX/rotateY motion values (maxTilt * 2). No MDN sample code copied. Browser pointer/matchMedia reads sit inside the client component's handlers/effects; coarse pointers and prefers-reduced-motion keep the card flat. Used on the four Overview stat cards via <TiltCard>.",
+      "status": "implemented",
+      "evidence": "app/src/components/orbit/tilt-card.tsx; app/src/features/overview/components/overview-dashboard.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: tilt stat cards",
+      "visual": "transform composition order for perspective + rotateX/rotateY",
+      "source_id": "tutorial__joshwcomeau-css-transforms",
+      "source_url": "https://www.joshwcomeau.com/css/transforms/",
+      "source_path": null,
+      "license": "article/tutorial — reference only, no code copied",
+      "took": "the transform-order rule: perspective must compose before rotateX/rotateY so the rotation reads as depth rather than a 2D skew, and a parent perspective/transformPerspective is what makes a child's rotateX/rotateY look three-dimensional.",
+      "adaptation": "motion's transformPerspective: 1200 emits perspective(1200px) at the front of the generated transform string, followed by the rotateX/rotateY spring values; the wrapper also carries preserve-3d for future translateZ children. Re-expressed with motion/react, no tutorial code copied.",
+      "status": "implemented",
+      "evidence": "app/src/components/orbit/tilt-card.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: tilt stat cards",
+      "visual": "pointer-tracked 3D card interaction model (rotateX/rotateY on pointer move, reset on leave)",
+      "source_id": "ui-kit__aceternity-3d-card-effect",
+      "source_url": "https://ui.aceternity.com/components/3d-card-effect",
+      "source_path": null,
+      "license": "component gallery — reference only, no code copied",
+      "took": "the interaction model: pointer position over a perspective container drives rotateX/rotateY and the tilt resets when the pointer leaves.",
+      "adaptation": "Re-expressed from scratch in app/src/components/orbit/tilt-card.tsx with motion/react useMotionValue + useSpring; deliberately no translateZ inner layer or glare overlay this wave and no Aceternity source copied. Shared reusable component consumed by the Overview stat cards.",
+      "status": "implemented",
+      "evidence": "app/src/components/orbit/tilt-card.tsx; app/src/features/overview/components/overview-dashboard.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: motion springs",
+      "visual": "spring-smoothed tilt follow + animated stat count-up",
+      "source_id": "motion__react-use-spring",
+      "source_url": "https://motion.dev/docs/react-use-spring",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "`useSpring(source, { stiffness, damping, mass })` to smooth motion values, and the imperative `animate(from, to, { duration, ease, onUpdate, onComplete })` numeric tween with the expo-out bezier [0.16, 1, 0.3, 1].",
+      "adaptation": "tilt-card.tsx wraps two useMotionValue rotate values in useSpring with stiffness 180, damping 20, mass 0.4 and resets the target values on pointer leave; count-up.tsx animates each stat number from the previous value to the new value via motion's animate(), SSR-renders the final value, and writes the value statically when useReducedMotion() is true.",
+      "status": "implemented",
+      "evidence": "app/src/components/orbit/tilt-card.tsx; app/src/components/orbit/count-up.tsx; app/src/features/overview/components/overview-dashboard.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: motion motion-values",
+      "visual": "pointer-fed motion values feeding the tilt springs",
+      "source_id": "motion__react-motion-value",
+      "source_url": "https://motion.dev/docs/react-motion-value",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "`useMotionValue(0)` as the imperative, render-free source of truth that pointer handlers write to and springs/motion.div styles read from.",
+      "adaptation": "tilt-card.tsx keeps rotateX and rotateY in useMotionValue refs, sets them inside onPointerMove, and hands them (through useSpring) to motion.div style; no React re-render happens on pointer move.",
+      "status": "implemented",
+      "evidence": "app/src/components/orbit/tilt-card.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: motion layout",
+      "visual": "smooth size/position change when the Overview projects empty-state card swaps with the charts grid",
+      "source_id": "motion__react-layout-animations",
+      "source_url": "https://motion.dev/docs/react-layout-animations",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "the `layout` prop on motion components to animate layout size/position changes instead of snapping between the two conditional states.",
+      "adaptation": "overview-dashboard.tsx sets layout on both AnimatePresence branches (empty card and charts grid) inside a mode='wait' swap; no layoutId / LayoutGroup shared-element morph was needed. The reduced-motion CSS rule .orbit-reveal forces transform: none so layout animation is skipped under prefers-reduced-motion.",
+      "status": "implemented",
+      "evidence": "app/src/features/overview/components/overview-dashboard.tsx; app/src/styles/globals.css (.orbit-reveal)"
+    },
+    {
+      "slice": "Orbit shell + dashboard: motion presence",
+      "visual": "cross-fade between Overview states (projects empty-state ↔ charts grid; stat skeleton ↔ count-up value)",
+      "source_id": "motion__react-animate-presence",
+      "source_url": "https://motion.dev/docs/react-animate-presence",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "`<AnimatePresence mode=\"wait\">` with keyed children, `initial`/`animate`/`exit` states and `initial={false}` on the skeleton↔value swap so first mount does not replay an exit.",
+      "adaptation": "overview-dashboard.tsx uses AnimatePresence around the projects-empty vs charts-grid conditional (wait mode, keyed motion.div with fade+rise in and fade out) and around each StatCard's loading Skeleton vs CountUp value; exit variants fade opacity/y only.",
+      "status": "implemented",
+      "evidence": "app/src/features/overview/components/overview-dashboard.tsx"
+    },
+    {
+      "slice": "Orbit shell + dashboard: Recharts animation",
+      "visual": "animated Tasks-by-status bar chart and priority pie with staggered animationBegin",
+      "source_id": "recharts__animations",
+      "source_url": "https://recharts.github.io/en-US/guide/animations/",
+      "source_path": null,
+      "license": "MIT (recharts)",
+      "took": "the classic animation props on the series: `isAnimationActive='auto'` (disables animation when the user prefers reduced motion), `animationBegin`, `animationDuration`, `animationEasing` — Bar at begin 80ms / duration 900ms / ease-out, Pie at begin 240ms / duration 1000ms / ease-out. Newer *Shape/Controller exports were deliberately not used because they are absent from pinned recharts@3.8.0.",
+      "adaptation": "overview-dashboard.tsx keeps the existing ChartContainer/ChartTooltip wrappers, adds the four classic props to <Bar> and <Pie>, staggers animationBegin between the two series, and recolours bar cells and pie cells with Orbit chart tokens var(--chart-1..5) (cyan/violet/amber/mint/rose).",
+      "status": "implemented",
+      "evidence": "app/src/features/overview/components/overview-dashboard.tsx"
     }
   ],
   "_gaps": [

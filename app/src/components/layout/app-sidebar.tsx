@@ -44,7 +44,17 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon'>
-      <SidebarHeader />
+      <SidebarHeader className='px-3 pt-3 pb-1'>
+        <div className='orbit-display flex items-center gap-2.5 px-1 py-1.5 text-sm font-semibold tracking-tight group-data-[collapsible=icon]:hidden'>
+          <span
+            aria-hidden='true'
+            className='orbit-logo-orb flex size-7 items-center justify-center rounded-full'
+          >
+            <span className='size-1.5 rounded-full bg-white/95' />
+          </span>
+          Teamspace
+        </div>
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>
