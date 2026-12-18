@@ -155,6 +155,78 @@
       "adaptation": "No new visual. The sidebar's empty state was the sentence \"No pages found.\": a dead end, because nothing in the wiki could create a page even though `POST /api/pages` and `POST /workspaces/{id}/pages` both existed. It is now an `Empty` with a \"New page\" button that creates a page with a generated unique slug and selects it.",
       "status": "implemented",
       "evidence": "app/src/features/wiki/components/wiki-sidebar.tsx; app/tests/wiki-empty-state.spec.ts"
+    },
+    {
+      "slice": "Orbit redesign Phase 0: glass surface",
+      "visual": "frosted glass surface treatment (translucent fill + backdrop blur/saturate + light top edge)",
+      "source_id": "web-platform__mdn-backdrop-filter",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+      "source_path": null,
+      "license": "CC-BY-SA-4.0 (MDN docs) — reference only, no code copied",
+      "took": "the property's value grammar: a space-separated filter list `blur() saturate()` applied through `backdrop-filter`, and the documented constraint that the element must be at least partially transparent (the effect paints behind it, clipped to its border-box) — the reason .glass carries rgb(255 255 255 / 0.04) rather than an opaque fill.",
+      "adaptation": "Authored as one `.glass` class in app/src/styles/globals.css instead of per-component utility chains: background: rgb(255 255 255 / 0.04); backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgb(255 255 255 / 0.10); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); border-radius: var(--radius). The same file adds `@supports not (backdrop-filter: blur(1px)) { .glass { background: var(--card); } }` so the surface stays legible where the filter is unsupported. No MDN prose or sample code copied.",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css (.glass)"
+    },
+    {
+      "slice": "Orbit redesign Phase 0: glass surface",
+      "visual": "translucent tint + backdrop-blur utility scale (equivalence reference for .glass)",
+      "source_id": "design-system__tailwindcss",
+      "source_url": "https://tailwindcss.com/docs/backdrop-filter-blur",
+      "source_path": null,
+      "license": "MIT",
+      "took": "the v4 utility naming and scale for backdrop blur (`backdrop-blur-*`, arbitrary `backdrop-blur-[20px]`) and the opacity-modifier fill idiom (`bg-white/5`) that makes the blur visible.",
+      "adaptation": "Not consumed as classes: `.glass` in app/src/styles/globals.css is plain CSS so the future hero/3D layers (outside React tree utilities) share one definition. The authored values are the ones `bg-white/4 backdrop-blur-[20px] backdrop-saturate-140 border border-white/10` would emit; recorded so the equivalence is auditable. Components may still use backdrop-blur-* directly for one-off surfaces.",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css (.glass)"
+    },
+    {
+      "slice": "Orbit redesign Phase 0: gradient border",
+      "visual": "1px cyan-to-violet gradient ring on hover/focus (.glow-border)",
+      "source_id": "web-dev__css-tricks-gradient-borders",
+      "source_url": "https://css-tricks.com/gradient-borders-in-css/",
+      "source_path": null,
+      "license": "article/tutorial — reference only, no code copied",
+      "took": "the pseudo-element + mask-composite technique: `::before` with `inset: 0; border-radius: inherit; padding: 1px`, a gradient `background`, and `mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)` with `mask-composite: exclude` (`-webkit-mask-composite: xor`) so only the 1px padding ring paints.",
+      "adaptation": "Implemented as `.glow-border` in app/src/styles/globals.css with theme tokens — `background: linear-gradient(135deg, var(--primary), var(--accent))` — instead of hard-coded hex stops; opacity 0.55 at rest and 1 on :hover/:focus-within with a .25s transition, pointer-events: none. The wrapper-with-gradient and background-clip: padding-box/border-box alternatives from the article were deliberately not taken: they need an extra wrapper or an opaque fill and do not composite over glass.",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css (.glow-border)"
+    },
+    {
+      "slice": "Orbit redesign Phase 0: display typography",
+      "visual": "Space Grotesk display face for headings/hero type exposed as --font-display",
+      "source_id": "nextjs__font-module",
+      "source_url": "https://nextjs.org/docs/app/api-reference/components/font",
+      "source_path": null,
+      "license": "SIL OFL 1.1 (Space Grotesk) — self-hosted at build by next/font",
+      "took": "the Font Module API shape: `import { Space_Grotesk } from 'next/font/google'`, `subsets: ['latin']`, `variable: '--font-display'` on the variable font (no explicit weight list), and appending `.variable` to the `fontVariables` className that layout.tsx puts on <body>.",
+      "adaptation": "app/src/components/themes/font.config.ts adds fontSpaceGrotesk and appends fontSpaceGrotesk.variable to fontVariables; app/src/styles/themes/orbit.css declares `--font-display: 'Space Grotesk', sans-serif` in both [data-theme='orbit'] blocks and registers it in the `@theme inline` block so Tailwind emits a `font-display` utility. Loaded once per page at build time (no runtime Google request). --font-sans stays Plus Jakarta Sans; Space Grotesk is additive and only Orbit surfaces opt in.",
+      "status": "implemented",
+      "evidence": "app/src/components/themes/font.config.ts; app/src/styles/themes/orbit.css"
+    },
+    {
+      "slice": "Orbit redesign Phase 0: 3D stack",
+      "visual": "React Three Fiber <Canvas> mount with capped dpr (pinned dependency; no scene shipped this phase)",
+      "source_id": "r3f__canvas",
+      "source_url": "https://r3f.docs.pmnd.rs/api/canvas",
+      "source_path": null,
+      "license": "MIT (@react-three/fiber)",
+      "took": "the <Canvas> prop surface the hero will rely on — `camera`, `shadows`, `dpr`, `gl`, `frameloop`, `eventSource` and automatic parent sizing — including the documented `dpr={[1, 2]}` range cap for the pixel-ratio ceiling.",
+      "adaptation": "Pinned only in this phase: three@0.187.0, @react-three/fiber@9.8.2, @react-three/drei@10.7.9 (+ @types/three@0.187.0 dev) in app/package.json and bun.lock. No <Canvas> is rendered yet; the mount lands in the hero wave, which is expected to read its colours from the Orbit tokens (--primary / --accent) rather than hard-coded values.",
+      "status": "sourced",
+      "evidence": null
+    },
+    {
+      "slice": "Orbit redesign Phase 0: 3D stack",
+      "visual": "adaptive quality guard for the 3D scene (drei PerformanceMonitor + adaptive dpr; pinned dependency, wired in a later wave)",
+      "source_id": "drei__performance-monitor",
+      "source_url": "https://drei.docs.pmnd.rs/performances/performance-monitor",
+      "source_path": null,
+      "license": "MIT (@react-three/drei)",
+      "took": "the <PerformanceMonitor> callback contract — `onIncline` / `onDecline` / `onChange` with `flipflops` and `bounds` hysteresis — and the paired adaptive-DPR approach documented at /performances/adaptive-dpr for lowering pixel ratio before lowering content.",
+      "adaptation": "Not wired yet; recorded so the hero wave has an audited source for its quality guard rather than an invented one. Dependencies are installed at the pinned versions above, and `dpr={[1, 2]}` on the <Canvas> is the first-line cap before any PerformanceMonitor-driven drop.",
+      "status": "sourced",
+      "evidence": null
     }
   ],
   "_gaps": [

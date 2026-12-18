@@ -639,3 +639,66 @@
     -webkit-text-fill-color: currentColor;
   }
 }
+
+/* ============================================================
+   Orbit redesign — glass / glow foundation utilities
+   Generic surface primitives only; components opt in by class.
+   ============================================================ */
+
+.glass {
+  background: rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  border-radius: var(--radius);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--card);
+  }
+}
+
+.glow-border {
+  position: relative;
+}
+
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.25s;
+}
+
+.glow-border:hover::before,
+.glow-border:focus-within::before {
+  opacity: 1;
+}
+
+.text-glow {
+  text-shadow: 0 0 24px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+.tilt-card {
+  transition: transform 0.25s ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card {
+    transform: none !important;
+  }
+}

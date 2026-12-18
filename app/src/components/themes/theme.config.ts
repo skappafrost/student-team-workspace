@@ -2,9 +2,13 @@
  * Default theme that loads when no user preference is set
  * Change this value to set a different default theme
  */
-export const DEFAULT_THEME = 'teamspace';
+export const DEFAULT_THEME = 'orbit';
 
 export const THEMES = [
+  {
+    name: 'Orbit',
+    value: 'orbit'
+  },
   {
     name: 'Teamspace',
     value: 'teamspace'

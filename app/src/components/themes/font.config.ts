@@ -12,6 +12,7 @@ import {
   Outfit,
   Plus_Jakarta_Sans,
   Source_Code_Pro,
+  Space_Grotesk,
   Space_Mono
 } from 'next/font/google';
 import localFont from 'next/font/local';
@@ -110,6 +111,13 @@ const fontJakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta'
 });
 
+// Orbit display face (variable weight 300-700) — exposed to CSS as
+// --font-display through the [data-theme='orbit'] block in orbit.css.
+const fontSpaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-display'
+});
+
 export const fontVariables = cn(
   fontSans.variable,
   fontMono.variable,
@@ -127,5 +135,6 @@ export const fontVariables = cn(
   fontJetBrainsMono.variable,
   fontMerriweather.variable,
   fontPlayfairDisplay.variable,
-  fontJakarta.variable
+  fontJakarta.variable,
+  fontSpaceGrotesk.variable
 );
