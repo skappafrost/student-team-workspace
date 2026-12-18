@@ -10,8 +10,8 @@ const APP = process.env.TEST_APP_URL ?? 'http://localhost:3000';
  * Tailwind v4 drops an unregistered utility silently: no build error, the class
  * stays in the DOM, and `background-color` resolves to transparent, so the dot
  * is simply invisible. That is only catchable by looking at computed styles, and
- * it has to be checked per theme because all 11 palettes define their own
- * `--background`, `--destructive` and `--muted-foreground`.
+ * it has to be checked per theme because all 12 palettes (orbit added 18/12/2026)
+ * define their own `--background`, `--destructive` and `--muted-foreground`.
  *
  * The floor is WCAG 1.4.11 (non-text contrast, 3:1), not 1.4.3 (4.5:1 for text):
  * a status dot is a graphical object, and it is never the only carrier — the
@@ -19,6 +19,7 @@ const APP = process.env.TEST_APP_URL ?? 'http://localhost:3000';
  */
 const THEMES = [
   'teamspace',
+  'orbit',
   'claude',
   'discord',
   'supabase',
