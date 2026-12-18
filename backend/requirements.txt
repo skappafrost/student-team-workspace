@@ -8,7 +8,7 @@
 #
 # `test_requirements_pinned.py` enforces the `==` shape so this cannot rot one
 # line at a time.
-fastapi==0.167.0
+fastapi==0.168.1
 uvicorn[standard]==0.56.0
 sqlalchemy==2.1.10
 pydantic==2.14.4
