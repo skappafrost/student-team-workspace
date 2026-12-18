@@ -78,16 +78,16 @@ export default function AuditLogPage() {
       pageDescription='Full workspace activity history. Admin only.'
     >
       <div className='flex flex-col gap-4'>
-        <div className='flex items-center gap-2'>
+        <div className='glass orbit-panel orbit-card flex flex-wrap items-center gap-2 p-3'>
           <Input
             placeholder='Search by label…'
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className='max-w-xs'
+            className='orbit-field max-w-xs'
             aria-label='Search audit log'
           />
           <Select value={targetType} onValueChange={(value) => setTargetType(value ?? 'all')}>
-            <SelectTrigger className='w-40' aria-label='Filter by target type'>
+            <SelectTrigger className='orbit-field w-40' aria-label='Filter by target type'>
               <SelectValue placeholder='All types' />
             </SelectTrigger>
             <SelectContent>
@@ -107,46 +107,50 @@ export default function AuditLogPage() {
           </p>
         ) : null}
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>When</TableHead>
-              <TableHead>Actor</TableHead>
-              <TableHead>Action</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Target</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
+        <div className='glass orbit-panel orbit-card overflow-hidden p-1 sm:p-2'>
+          <Table className='orbit-table'>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={5}>Loading…</TableCell>
+                <TableHead>When</TableHead>
+                <TableHead>Actor</TableHead>
+                <TableHead>Action</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Target</TableHead>
               </TableRow>
-            ) : entries.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className='text-muted-foreground'>
-                  No audit entries found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              entries.map((entry) => (
-                <TableRow key={entry.id}>
-                  <TableCell className='whitespace-nowrap'>
-                    {parseNaiveUtc(entry.created_at).toLocaleString()}
-                  </TableCell>
-                  <TableCell>{entry.actor_name}</TableCell>
-                  <TableCell>{entry.verb}</TableCell>
-                  <TableCell>
-                    <Badge variant='secondary'>{entry.target_type}</Badge>
-                  </TableCell>
-                  <TableCell className='max-w-64 truncate'>
-                    {entry.target_label || entry.target_id}
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={5}>Loading…</TableCell>
+                </TableRow>
+              ) : entries.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className='text-muted-foreground'>
+                    No audit entries found.
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : (
+                entries.map((entry) => (
+                  <TableRow key={entry.id} className='border-border/50'>
+                    <TableCell className='whitespace-nowrap'>
+                      {parseNaiveUtc(entry.created_at).toLocaleString()}
+                    </TableCell>
+                    <TableCell>{entry.actor_name}</TableCell>
+                    <TableCell>{entry.verb}</TableCell>
+                    <TableCell>
+                      <Badge variant='secondary' className='orbit-chip orbit-chip-violet'>
+                        {entry.target_type}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className='max-w-64 truncate'>
+                      {entry.target_label || entry.target_id}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </PageContainer>
   );

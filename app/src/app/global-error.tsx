@@ -35,23 +35,61 @@ export default function GlobalError({
           minHeight: '100vh',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: 'system-ui, sans-serif'
+          padding: '1rem',
+          color: '#e8eefc',
+          fontFamily: 'system-ui, sans-serif',
+          background:
+            'radial-gradient(60% 55% at 15% 12%, rgba(27, 229, 238, 0.2), transparent 70%), radial-gradient(55% 50% at 85% 88%, rgba(162, 114, 255, 0.22), transparent 72%), #060b18'
         }}
       >
-        <div style={{ textAlign: 'center', padding: '1rem' }}>
-          <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>Something went wrong</h1>
-          <p style={{ color: '#6b7280', marginBottom: '1.25rem' }}>
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '2rem 1.75rem',
+            maxWidth: '26rem',
+            borderRadius: '1.25rem',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            background: 'rgba(255, 255, 255, 0.04)',
+            boxShadow:
+              'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 32px 80px -42px rgba(27, 229, 238, 0.45)'
+          }}
+        >
+          <div
+            aria-hidden='true'
+            style={{
+              width: '2.5rem',
+              height: '2.5rem',
+              margin: '0 auto 1rem',
+              borderRadius: '9999px',
+              background:
+                'radial-gradient(circle at 35% 30%, #b6f8fc, #1be5ee 38%, #a272ff 72%, #0c1421)',
+              boxShadow: '0 0 24px -4px rgba(27, 229, 238, 0.9)'
+            }}
+          />
+          <h1
+            style={{
+              fontSize: '1.5rem',
+              marginBottom: '0.5rem',
+              letterSpacing: '-0.02em',
+              textShadow: '0 0 24px rgba(27, 229, 238, 0.45)'
+            }}
+          >
+            Something went wrong
+          </h1>
+          <p style={{ color: '#9fb0d0', marginBottom: '1.25rem' }}>
             An unexpected error occurred. Please try again.
           </p>
           <button
             onClick={() => reset()}
             style={{
-              padding: '0.5rem 1.25rem',
-              borderRadius: '0.5rem',
-              border: '1px solid #d1d5db',
-              background: 'transparent',
+              padding: '0.55rem 1.35rem',
+              borderRadius: '0.75rem',
+              border: '1px solid rgba(27, 229, 238, 0.5)',
+              background: 'rgba(27, 229, 238, 0.12)',
+              color: '#eafcff',
               font: 'inherit',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              boxShadow: '0 0 28px -12px rgba(27, 229, 238, 0.9)'
             }}
           >
             Try again

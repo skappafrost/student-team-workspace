@@ -13,7 +13,7 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className='flex min-h-svh items-center justify-center bg-background p-4'>
+    <main className='orbit-auth-backdrop flex min-h-svh items-center justify-center p-4 sm:p-6'>
       <OnboardingWizard />
     </main>
   );

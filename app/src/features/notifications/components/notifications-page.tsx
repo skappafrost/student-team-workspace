@@ -13,9 +13,9 @@ export default function NotificationsPage() {
       <Suspense
         fallback={
           <div className='flex flex-col gap-3'>
-            <div className='bg-muted h-24 animate-pulse rounded-xl' />
-            <div className='bg-muted h-24 animate-pulse rounded-xl' />
-            <div className='bg-muted h-24 animate-pulse rounded-xl' />
+            <div className='glass orbit-panel orbit-card h-24 animate-pulse' />
+            <div className='glass orbit-panel orbit-card h-24 animate-pulse' />
+            <div className='glass orbit-panel orbit-card h-24 animate-pulse' />
           </div>
         }
       >

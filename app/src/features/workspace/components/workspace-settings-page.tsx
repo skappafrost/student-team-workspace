@@ -92,7 +92,7 @@ function MemberRow({
   const isOwner = member.role === 'owner';
 
   return (
-    <TableRow>
+    <TableRow className='border-border/50'>
       <TableCell>
         <div className='flex items-center gap-3'>
           <Avatar>
@@ -127,11 +127,11 @@ function InviteRow({
   onCancel: (id: string) => void | Promise<void>;
 }) {
   return (
-    <TableRow data-invite-id={invite.id}>
+    <TableRow data-invite-id={invite.id} className='border-border/50'>
       <TableCell>
         <div className='flex items-center gap-3'>
-          <div className='bg-muted flex size-8 items-center justify-center rounded-full text-xs font-medium'>
-            <Icons.mail className='size-4 text-muted-foreground' />
+          <div className='orbit-chip orbit-chip-cyan flex size-8 items-center justify-center rounded-full'>
+            <Icons.mail className='size-4' />
           </div>
           <div>
             <div className='font-medium'>{invite.email}</div>
@@ -243,27 +243,30 @@ export default function WorkspaceSettingsPage() {
       pageDescription='Manage members, invites, and roles.'
     >
       <div className='grid gap-6'>
-        <Card>
+        <Card className='glass orbit-panel orbit-card ring-0'>
           <CardHeader>
-            <CardTitle>Invite member</CardTitle>
+            <CardTitle className='orbit-display text-glow text-base font-semibold tracking-tight'>
+              Invite member
+            </CardTitle>
             <CardDescription>Send an invitation to join this workspace.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleInvite} className='flex items-end gap-3'>
+            <form onSubmit={handleInvite} className='flex flex-col gap-3 sm:flex-row sm:items-end'>
               <div className='flex-1 space-y-2'>
                 <Label htmlFor='invite-email'>Email address</Label>
                 <Input
                   id='invite-email'
                   type='email'
+                  className='orbit-field'
                   placeholder='colleague@example.com'
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
-              <div className='w-40 space-y-2'>
+              <div className='w-full space-y-2 sm:w-40'>
                 <Label htmlFor='invite-role'>Role</Label>
                 <Select value={role} onValueChange={(value) => setRole(value as WorkspaceRole)}>
-                  <SelectTrigger id='invite-role' className='w-full capitalize'>
+                  <SelectTrigger id='invite-role' className='orbit-field w-full capitalize'>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -275,14 +278,18 @@ export default function WorkspaceSettingsPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type='submit' className='gap-2' disabled={isSubmitting}>
+              <Button
+                type='submit'
+                className='gap-2 shadow-[0_0_28px_-12px_var(--primary)]'
+                disabled={isSubmitting}
+              >
                 <Icons.add className='size-4' />
                 Invite
               </Button>
             </form>
 
             {lastInvite?.token ? (
-              <div className='border-border/60 mt-4 rounded-lg border p-3'>
+              <div className='glass glow-border orbit-card orbit-invite-ready mt-4 p-4'>
                 <p className='text-sm font-medium'>Invitation ready for {lastInvite.email}</p>
                 <p className='text-muted-foreground mt-1 text-xs'>
                   The link appears once, right now. Send it to them: they must sign in with that
@@ -303,9 +310,11 @@ export default function WorkspaceSettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className='glass orbit-panel orbit-card ring-0'>
           <CardHeader>
-            <CardTitle>Members</CardTitle>
+            <CardTitle className='orbit-display text-glow text-base font-semibold tracking-tight'>
+              Members
+            </CardTitle>
             <CardDescription>People with access to this workspace.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -328,7 +337,7 @@ export default function WorkspaceSettingsPage() {
             ) : members.length === 0 ? (
               <div className='text-muted-foreground py-8 text-center'>No members yet.</div>
             ) : (
-              <Table>
+              <Table className='orbit-table'>
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
@@ -351,13 +360,15 @@ export default function WorkspaceSettingsPage() {
         </Card>
 
         {invites.length > 0 && (
-          <Card>
+          <Card className='glass orbit-panel orbit-card ring-0'>
             <CardHeader>
-              <CardTitle>Pending invites</CardTitle>
+              <CardTitle className='orbit-display text-glow text-base font-semibold tracking-tight'>
+                Pending invites
+              </CardTitle>
               <CardDescription>Invitations that have not been accepted yet.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
+              <Table className='orbit-table'>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Email</TableHead>

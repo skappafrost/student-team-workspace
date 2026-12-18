@@ -5,7 +5,7 @@ import { signIn } from '@/lib/auth';
 
 export default function SignInPage() {
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
+    <div className='orbit-auth-backdrop flex min-h-svh items-center justify-center p-4 sm:p-6'>
       <AuthForm mode='sign-in' onSubmit={(values) => signIn(values.email, values.password)} />
     </div>
   );

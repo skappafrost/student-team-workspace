@@ -160,27 +160,35 @@ export function OnboardingWizard() {
   };
 
   return (
-    <Card className='w-full max-w-lg'>
+    <Card className='glass glow-border orbit-card orbit-auth-card w-full max-w-lg ring-0'>
       <CardHeader>
         <div className='mb-2 flex items-center gap-2' aria-label='Progress'>
           {STEPS.map((label, i) => (
             <div key={label} className='flex items-center gap-2'>
               <span
                 className={cn(
-                  'flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium',
+                  'flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium transition-colors',
                   i < step && 'bg-primary text-primary-foreground',
-                  i === step && 'border-2 border-primary text-primary',
+                  i === step &&
+                    'border-primary text-primary border-2 shadow-[0_0_18px_-4px_var(--primary)]',
                   i > step && 'bg-muted text-muted-foreground'
                 )}
                 aria-current={i === step ? 'step' : undefined}
               >
                 {i < step ? <Icons.check className='h-3.5 w-3.5' /> : i + 1}
               </span>
-              {i < STEPS.length - 1 && <span className='h-px w-6 bg-border' aria-hidden />}
+              {i < STEPS.length - 1 && (
+                <span
+                  className={cn('h-px w-6', i < step ? 'bg-primary/70' : 'bg-border')}
+                  aria-hidden
+                />
+              )}
             </div>
           ))}
         </div>
-        <CardTitle>{STEPS[step]}</CardTitle>
+        <CardTitle className='orbit-display text-glow text-xl font-semibold tracking-tight'>
+          {STEPS[step]}
+        </CardTitle>
         <CardDescription>
           {step === 0 && 'Name your team workspace. You can rename it later.'}
           {step === 1 && 'Invite teammates by email. You can also do this later.'}
@@ -194,6 +202,7 @@ export function OnboardingWizard() {
             <Label htmlFor='ws-name'>Workspace name</Label>
             <Input
               id='ws-name'
+              className='orbit-field'
               value={wsName}
               onChange={(e) => setWsName(e.currentTarget.value)}
               placeholder='e.g. CS101 Group Project'
@@ -207,7 +216,7 @@ export function OnboardingWizard() {
             <textarea
               id='invite-emails'
               aria-label='Teammate emails (one per line)'
-              className='border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring min-h-24 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
+              className='orbit-field border-input ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring min-h-24 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
               value={emails}
               onChange={(e) => setEmails(e.currentTarget.value)}
               placeholder={'minh@example.com\nlan@example.com'}
@@ -219,6 +228,7 @@ export function OnboardingWizard() {
             <Label htmlFor='project-name'>Project name</Label>
             <Input
               id='project-name'
+              className='orbit-field'
               value={projectName}
               onChange={(e) => setProjectName(e.currentTarget.value)}
               placeholder='e.g. Midterm report'
@@ -237,7 +247,7 @@ export function OnboardingWizard() {
           </p>
         )}
       </CardContent>
-      <CardFooter className='flex justify-between'>
+      <CardFooter className='flex justify-between border-border/50 bg-transparent'>
         {step === 1 || step === 2 ? (
           <Button variant='ghost' onClick={() => setStep(step + 1)} disabled={pending}>
             Skip
@@ -246,22 +256,38 @@ export function OnboardingWizard() {
           <span />
         )}
         {step === 0 && (
-          <LoadingButton onClick={createWorkspace} loading={pending}>
+          <LoadingButton
+            onClick={createWorkspace}
+            loading={pending}
+            className='shadow-[0_0_28px_-12px_var(--primary)]'
+          >
             Create workspace
           </LoadingButton>
         )}
         {step === 1 && (
-          <LoadingButton onClick={sendInvites} loading={pending}>
+          <LoadingButton
+            onClick={sendInvites}
+            loading={pending}
+            className='shadow-[0_0_28px_-12px_var(--primary)]'
+          >
             Send invites
           </LoadingButton>
         )}
         {step === 2 && (
-          <LoadingButton onClick={createProject} loading={pending}>
+          <LoadingButton
+            onClick={createProject}
+            loading={pending}
+            className='shadow-[0_0_28px_-12px_var(--primary)]'
+          >
             Create project
           </LoadingButton>
         )}
         {step === 3 && (
-          <LoadingButton onClick={createWelcomePage} loading={pending}>
+          <LoadingButton
+            onClick={createWelcomePage}
+            loading={pending}
+            className='shadow-[0_0_28px_-12px_var(--primary)]'
+          >
             Finish
           </LoadingButton>
         )}

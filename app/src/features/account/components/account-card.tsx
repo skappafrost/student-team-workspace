@@ -49,9 +49,11 @@ export default function AccountCard() {
   };
 
   return (
-    <Card className='border-destructive/40'>
+    <Card className='glass orbit-panel orbit-card ring-0'>
       <CardHeader>
-        <CardTitle>Account</CardTitle>
+        <CardTitle className='orbit-display text-base font-semibold tracking-tight'>
+          Account
+        </CardTitle>
         <CardDescription>Export your data or permanently delete your account.</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-col gap-4'>

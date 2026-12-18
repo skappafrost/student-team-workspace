@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import * as z from 'zod';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { Icons } from '@/components/icons';
 import { type SessionUser } from '@/lib/auth';
@@ -99,15 +98,36 @@ export function AuthForm({
   });
 
   return (
-    <Card className='w-full max-w-sm'>
-      <CardHeader>
-        <div className='flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground'>
-          <Icons.dashboard className='size-5' />
+    <div className='glass glow-border orbit-card orbit-auth-card grid w-full max-w-4xl overflow-hidden lg:grid-cols-[1.05fr_1fr]'>
+      <aside className='orbit-auth-panel hidden flex-col justify-between p-8 lg:flex'>
+        <div className='flex items-center gap-2'>
+          <div className='orbit-logo-orb text-primary-foreground flex size-9 items-center justify-center rounded-full'>
+            <Icons.dashboard className='size-5' />
+          </div>
+          <span className='orbit-display text-glow text-lg font-semibold tracking-tight'>
+            Teamspace
+          </span>
         </div>
-        <CardTitle className='text-2xl'>{copy.title}</CardTitle>
-        <CardDescription>{copy.description}</CardDescription>
-      </CardHeader>
-      <CardContent>
+        <div className='relative z-10 max-w-xs space-y-4'>
+          <p className='orbit-display text-3xl leading-tight font-semibold tracking-tight'>
+            Your study team, in one orbit.
+          </p>
+          <p className='text-muted-foreground text-sm'>
+            Chat, kanban tasks, wiki pages, files and a calendar in one shared workspace.
+          </p>
+        </div>
+        <p className='text-muted-foreground/70 relative z-10 text-xs'>Built for student teams.</p>
+      </aside>
+      <div className='p-6 sm:p-8'>
+        <div className='mb-6 flex flex-col gap-1.5'>
+          <div className='bg-primary text-primary-foreground mb-3 flex size-9 items-center justify-center rounded-lg shadow-[0_0_24px_-8px_var(--primary)]'>
+            <Icons.dashboard className='size-5' />
+          </div>
+          <h1 className='orbit-display text-glow text-2xl font-semibold tracking-tight'>
+            {copy.title}
+          </h1>
+          <p className='text-muted-foreground text-sm'>{copy.description}</p>
+        </div>
         <form
           /**
            * `method='post'` is not decoration. React attaches `onSubmit` only
@@ -128,7 +148,7 @@ export function AuthForm({
           <FieldGroup className='gap-4'>
             <form.AppForm>
               {apiError && (
-                <Alert variant='destructive' role='alert'>
+                <Alert variant='destructive' role='alert' className='glass border-destructive/40'>
                   <Icons.warning className='size-4' />
                   <AlertDescription>{apiError}</AlertDescription>
                 </Alert>
@@ -141,6 +161,7 @@ export function AuthForm({
                   label='Email'
                   required
                   type='email'
+                  className='orbit-field'
                   placeholder='m@example.com'
                   autoComplete='email'
                 />
@@ -153,6 +174,7 @@ export function AuthForm({
                   label='Password'
                   required
                   type='password'
+                  className='orbit-field'
                   autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                 />
               )}
@@ -172,19 +194,22 @@ export function AuthForm({
                     label='Confirm Password'
                     required
                     type='password'
+                    className='orbit-field'
                     autoComplete='new-password'
                   />
                 )}
               />
             )}
             <form.AppForm>
-              <form.SubmitButton className='w-full'>{copy.submit}</form.SubmitButton>
+              <form.SubmitButton className='w-full shadow-[0_0_28px_-12px_var(--primary)]'>
+                {copy.submit}
+              </form.SubmitButton>
             </form.AppForm>
             <Link
               href={mode === 'sign-in' ? '/auth/sign-up' : '/auth/sign-in'}
               className={buttonVariants({
                 variant: 'outline',
-                className: 'w-full'
+                className: 'orbit-field w-full'
               })}
             >
               Continue with {mode === 'sign-in' ? 'sign up' : 'sign in'}
@@ -200,8 +225,8 @@ export function AuthForm({
             {copy.switchTo}
           </Link>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 

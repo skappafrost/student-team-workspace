@@ -1238,3 +1238,198 @@
     transition: none;
   }
 }
+
+/* ============================================================
+   Orbit inner views — notifications, settings, audit log,
+   AI chat, auth and entry pages.
+   Composes the glass primitives above with token-only accents.
+   ============================================================ */
+
+.orbit-unread-dot {
+  background-color: var(--primary);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 75%, transparent);
+}
+
+.orbit-notice-card {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease,
+    background-color 0.2s ease;
+}
+
+.orbit-notice-card:hover {
+  border-color: color-mix(in oklch, var(--primary) 42%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 16px 36px -26px color-mix(in oklch, var(--primary) 80%, transparent);
+}
+
+.orbit-notice-card[data-unread='true'] {
+  border-color: color-mix(in oklch, var(--primary) 32%, transparent);
+  background-color: color-mix(in oklch, var(--card) 66%, transparent);
+  box-shadow:
+    inset 2px 0 0 var(--primary),
+    0 0 28px -18px color-mix(in oklch, var(--primary) 80%, transparent);
+}
+
+.orbit-notice-popover-item {
+  border: 1px solid transparent;
+  background-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.orbit-notice-popover-item:hover {
+  border-color: color-mix(in oklch, var(--primary) 30%, transparent);
+  background-color: color-mix(in oklch, var(--primary) 8%, transparent);
+  box-shadow: 0 12px 28px -24px color-mix(in oklch, var(--primary) 80%, transparent);
+}
+
+.orbit-notice-popover-unread {
+  background-color: color-mix(in oklch, var(--primary) 6%, transparent);
+}
+
+.orbit-notice-popover-item .bg-sky-500 {
+  background-color: var(--primary);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 75%, transparent);
+}
+
+.orbit-field {
+  background-color: color-mix(in oklch, var(--background) 46%, transparent);
+  border-color: color-mix(in oklch, var(--border) 95%, transparent);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease,
+    background-color 0.2s ease;
+}
+
+.orbit-field:focus-visible,
+.orbit-field:focus {
+  border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+}
+
+.orbit-table tbody tr {
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.orbit-table tbody tr:hover {
+  background-color: color-mix(in oklch, var(--primary) 7%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in oklch, var(--primary) 60%, transparent);
+}
+
+.orbit-table thead tr {
+  border-color: color-mix(in oklch, var(--border) 80%, transparent);
+}
+
+.orbit-table th {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--muted-foreground) 88%, transparent);
+}
+
+.orbit-table td {
+  border-color: color-mix(in oklch, var(--border) 50%, transparent);
+}
+
+.orbit-auth-backdrop {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      60% 55% at 12% 10%,
+      color-mix(in oklch, var(--primary) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 88% 90%,
+      color-mix(in oklch, var(--accent) 24%, transparent),
+      transparent 72%
+    ),
+    color-mix(in oklch, var(--background) 86%, black);
+}
+
+.orbit-auth-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--foreground) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--foreground) 5%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 20%, transparent 78%);
+}
+
+.orbit-auth-card {
+  background-color: color-mix(in oklch, var(--card) 64%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 32px 80px -42px color-mix(in oklch, var(--primary) 55%, transparent),
+    0 24px 64px -34px rgb(0 0 0 / 0.65);
+}
+
+.orbit-auth-panel {
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  background:
+    radial-gradient(
+      120% 90% at 20% 15%,
+      color-mix(in oklch, var(--primary) 24%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      100% 80% at 85% 90%,
+      color-mix(in oklch, var(--accent) 26%, transparent),
+      transparent 65%
+    ),
+    color-mix(in oklch, var(--card) 52%, transparent);
+}
+
+.orbit-auth-panel::after {
+  content: '';
+  position: absolute;
+  right: -18%;
+  bottom: -22%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklch, var(--primary) 55%, transparent),
+    color-mix(in oklch, var(--accent) 45%, transparent) 55%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  opacity: 0.5;
+}
+
+.orbit-invite-ready {
+  border-color: color-mix(in oklch, var(--primary) 32%, transparent);
+  background-color: color-mix(in oklch, var(--primary) 6%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-notice-card,
+  .orbit-notice-popover-item,
+  .orbit-field,
+  .orbit-table tbody tr {
+    transition: none;
+  }
+}

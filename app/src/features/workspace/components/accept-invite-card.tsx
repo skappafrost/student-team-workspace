@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 
 /**
@@ -58,20 +57,22 @@ export function AcceptInviteCard({
   }
 
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-md'>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
+    <div className='orbit-auth-backdrop flex min-h-svh items-center justify-center p-4 sm:p-6'>
+      <div className='glass glow-border orbit-card orbit-auth-card w-full max-w-md p-6 sm:p-8'>
+        <div className='mb-6 space-y-1.5'>
+          <div className='bg-primary text-primary-foreground mb-3 flex size-9 items-center justify-center rounded-lg shadow-[0_0_24px_-8px_var(--primary)]'>
             <Icons.teams className='size-5' />
+          </div>
+          <h1 className='orbit-display text-glow flex items-center gap-2 text-2xl font-semibold tracking-tight'>
             Join a workspace
-          </CardTitle>
-          <CardDescription>
+          </h1>
+          <p className='text-muted-foreground text-sm'>
             This link was created by an admin of a Student Team Workspace workspace.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className='space-y-4'>
+          </p>
+        </div>
+        <div className='space-y-4'>
           {!token ? (
-            <Alert variant='destructive'>
+            <Alert variant='destructive' className='glass border-destructive/40'>
               <AlertTitle>This link is incomplete</AlertTitle>
               <AlertDescription>
                 It carries no invitation token. Ask the person who invited you to send the full
@@ -79,14 +80,14 @@ export function AcceptInviteCard({
               </AlertDescription>
             </Alert>
           ) : state === 'done' ? (
-            <Alert>
+            <Alert className='glass border-primary/35'>
               <AlertTitle>You joined the workspace</AlertTitle>
               <AlertDescription>
                 {role ? `Role: ${role}.` : ''} You can open the dashboard now.
               </AlertDescription>
             </Alert>
           ) : !signedInEmail ? (
-            <Alert>
+            <Alert className='glass border-border/60'>
               <AlertTitle>Sign in first</AlertTitle>
               <AlertDescription>
                 The invitation only works for the account whose email address it names. Sign in with
@@ -94,7 +95,7 @@ export function AcceptInviteCard({
               </AlertDescription>
             </Alert>
           ) : (
-            <Alert>
+            <Alert className='glass border-border/60'>
               <AlertTitle>Signed in as {signedInEmail}</AlertTitle>
               <AlertDescription>
                 Accepting adds this account to the workspace. If the invitation was sent to a
@@ -104,32 +105,42 @@ export function AcceptInviteCard({
           )}
 
           {error ? (
-            <Alert variant='destructive'>
+            <Alert variant='destructive' className='glass border-destructive/40'>
               <AlertTitle>The invitation was not accepted</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           ) : null}
 
           {!token ? null : state === 'done' ? (
-            <Link href='/dashboard' className={buttonVariants({ className: 'w-full' })}>
+            <Link
+              href='/dashboard'
+              className={buttonVariants({
+                className: 'w-full shadow-[0_0_28px_-12px_var(--primary)]'
+              })}
+            >
               Open dashboard
             </Link>
           ) : !signedInEmail ? (
-            <Link href={signInHref} className={buttonVariants({ className: 'w-full' })}>
+            <Link
+              href={signInHref}
+              className={buttonVariants({
+                className: 'w-full shadow-[0_0_28px_-12px_var(--primary)]'
+              })}
+            >
               Sign in to accept
             </Link>
           ) : (
             <Button
               type='button'
-              className='w-full'
+              className='w-full shadow-[0_0_28px_-12px_var(--primary)]'
               disabled={state === 'submitting'}
               onClick={() => void acceptInvitation()}
             >
               {state === 'submitting' ? 'Accepting…' : 'Accept invitation'}
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

@@ -527,6 +527,42 @@
       "adaptation": "globals.css adds .orbit-tree-row (hover/active primary accent), .orbit-dropzone (drag-active primary ring/glow), .orbit-file-row (hover glow + inset bar), .orbit-deadline-panel / .orbit-deadline-heading / .orbit-deadline-task (overdue via var(--destructive), done via var(--chart-4), today/week via chart-3/chart-1, hover lift), and .orbit-project-card (hover lift + glow), all with a prefers-reduced-motion guard. No hardcoded hex: colours come from --primary, --destructive, --card, --foreground, --muted-foreground and --chart-1..5. Wiki keeps data-testid='page-tree', the exact empty-state copy/measure ('Select a page', 'Pick a page from the list on the left', 'No pages yet'/'No pages match', slug + 'Untitled page'), the History button/version sheet and the createPage mutation; Files keeps the same table rows, Download/Delete/Share labels and uploader dialog texts; Deadlines keeps 'My deadlines', bucket labels and task texts; Projects keeps 'Projects', tab labels, card texts and 'New project'. Project cards wrap the existing Card in TiltCard maxTilt=4; status badges use .orbit-chip-* tokens instead of hardcoded emerald/amber/blue.",
       "status": "implemented",
       "evidence": "app/src/styles/globals.css; app/src/features/wiki/components/wiki-page.tsx; app/src/features/wiki/components/wiki-sidebar.tsx; app/src/features/wiki/components/page-tree.tsx; app/src/features/wiki/components/page-viewer.tsx; app/src/features/wiki/components/page-history-sheet.tsx; app/src/features/files/components/file-list.tsx; app/src/features/files/components/file-uploader.tsx; app/src/features/files/components/share-file-dialog.tsx; app/src/features/files/components/task-attachments.tsx; app/src/features/deadlines/components/deadlines-page.tsx; app/src/features/projects/components/projects-page.tsx; app/src/features/projects/components/project-list.tsx; app/src/features/projects/components/create-project-dialog.tsx"
+    },
+    {
+      "slice": "Orbit inner views — notifications, settings, audit log, AI chat",
+      "visual": "glass notification cards/rows with unread accent dot, glass popover panel, glass settings/audit tables with token filter fields, glass AI-chat shell/bubbles/composer",
+      "source_id": "design-system__tailwindcss",
+      "source_url": "https://tailwindcss.com/docs/background-color",
+      "source_path": null,
+      "license": "MIT (Tailwind CSS)",
+      "took": "translucent fills built by mixing a token with transparent (color-mix(in oklch, var(--token) N%, transparent)) over a blur, plus token-derived hover/active row tints and glow shadows via color-mix() instead of palette hex values.",
+      "adaptation": "globals.css adds .orbit-unread-dot, .orbit-notice-card, .orbit-notice-popover-item/-unread, .orbit-field, .orbit-table and .orbit-invite-ready; components compose them with the existing .glass/.orbit-panel/.orbit-card/.glow-border/.orbit-chip-* helpers. NotificationCenter's popover uses a .glass panel and passes row classes into NotificationCard via its existing className prop (components/ui/notification-card.tsx untouched); workspace settings and audit log tables use .orbit-table with token-styled inputs/selects and invite/filter cards; AI chat demo uses the .glow-border shell with .orbit-bubble-me/-other and .orbit-composer while keeping the AI Search trigger component untouched. Every colour reads var(--primary/--accent/--card/--foreground/--border/--muted-foreground/--destructive).",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css; app/src/features/notifications/components/notification-list.tsx; app/src/features/notifications/components/notifications-page.tsx; app/src/features/notifications/components/notification-center.tsx; app/src/features/workspace/components/workspace-settings-page.tsx; app/src/features/workspace/components/audit-log-page.tsx; app/src/features/account/components/account-card.tsx; app/src/features/ai-chat/components/ai-chat-demo.tsx"
+    },
+    {
+      "slice": "Orbit inner views — notifications list motion",
+      "visual": "notification rows fade/rise in and fade/slide out as the visible set changes",
+      "source_id": "motion__react-animate-presence",
+      "source_url": "https://motion.dev/docs/react-animate-presence",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "<AnimatePresence> with keyed motion.div children, initial/animate/exit opacity + y states, initial={false} on first mount, and duration 0 when useReducedMotion() is true.",
+      "adaptation": "notification-list.tsx wraps the visible notification cards in AnimatePresence and motion.div rows (opacity + y only, 0.22s ease-out) gated by useReducedMotion(); card role, tabIndex, click/keyboard handlers, unread dot and copy are unchanged. No exit animation is attached to the realtime row data itself, so an optimistic-to-settled update cannot leave duplicate text nodes.",
+      "status": "implemented",
+      "evidence": "app/src/features/notifications/components/notification-list.tsx"
+    },
+    {
+      "slice": "Orbit inner views — auth and entry pages",
+      "visual": "obsidian backdrop with cyan/violet radial glow fields, split glass auth card with brand panel, glass onboarding/invite cards and Orbit 404/error surfaces",
+      "source_id": "web-platform__mdn-linear-gradient",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient",
+      "source_path": null,
+      "license": "CC-BY-SA-4.0 (MDN docs) — reference only, no code copied",
+      "took": "CSS gradient function syntax for layered radial-gradient glow fields and a masked linear-gradient grid overlay.",
+      "adaptation": "globals.css adds .orbit-auth-backdrop (radial-gradient fields mixed from var(--primary)/var(--accent) over a darkened var(--background), plus a masked grid ::before), .orbit-auth-card and .orbit-auth-panel (split-card brand panel with a radial glow orb). AuthForm renders the split glass card with the brand aside hidden below lg while preserving form method=post, the #email/#password fields, submit texts and sign-in/sign-up links; sign-in/sign-up pages, onboarding, invite-accept, not-found and global-error (self-contained inline fallback, since root layout styles are absent) adopt the same backdrop/card. No MDN sample code copied.",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css; app/src/app/auth/AuthForm.tsx; app/src/app/auth/sign-in/page.tsx; app/src/app/auth/sign-up/page.tsx; app/src/features/workspace/components/onboarding-wizard.tsx; app/src/app/onboarding/page.tsx; app/src/features/workspace/components/accept-invite-card.tsx; app/src/app/not-found.tsx; app/src/app/global-error.tsx"
     }
   ],
   "_gaps": [

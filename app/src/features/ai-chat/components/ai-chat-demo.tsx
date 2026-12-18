@@ -51,7 +51,7 @@ function ToolMarker({ part }: { part: ToolPart }) {
       </Marker>
       {done && part.output != null && (
         <Bubble variant='outline'>
-          <BubbleContent>
+          <BubbleContent className='orbit-bubble orbit-bubble-other'>
             <pre className='overflow-x-auto font-mono text-xs'>
               {JSON.stringify(part.output, null, 2)}
             </pre>
@@ -74,16 +74,16 @@ export function AiChatDemo() {
 
   return (
     <div className='relative flex flex-1'>
-      <div className='bg-card absolute inset-0 mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border'>
-        <div className='flex shrink-0 items-center gap-2 border-b px-4 py-3'>
-          <div className='bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg'>
+      <div className='glass orbit-panel orbit-card glow-border absolute inset-0 mx-auto flex w-full max-w-2xl flex-col overflow-hidden'>
+        <div className='flex shrink-0 items-center gap-2 border-b border-border/50 px-4 py-3'>
+          <div className='orbit-chip orbit-chip-cyan flex size-8 items-center justify-center rounded-lg'>
             <Icons.sparkles className='size-4' />
           </div>
           <div className='min-w-0'>
-            <p className='text-sm font-medium'>Release Assistant</p>
+            <p className='orbit-display text-sm font-semibold tracking-tight'>Release Assistant</p>
             <p className='text-muted-foreground text-xs'>Scripted demo · streamed via useChat</p>
           </div>
-          <Badge variant='outline' className='ml-auto capitalize'>
+          <Badge variant='outline' className='orbit-pill ml-auto bg-background/30 capitalize'>
             {status}
           </Badge>
         </div>
@@ -94,7 +94,7 @@ export function AiChatDemo() {
               <MessageScrollerContent className='px-4 py-4'>
                 {messages.length === 0 ? (
                   <div className='text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 text-center text-sm'>
-                    <Icons.sparkles className='size-8' />
+                    <Icons.sparkles className='text-primary size-8 drop-shadow-[0_0_14px_var(--primary)]' />
                     <p>
                       Press <span className='text-foreground font-medium'>Send</span> to stream the
                       conversation.
@@ -133,8 +133,14 @@ export function AiChatDemo() {
                                     key={key}
                                     variant={isUser ? 'default' : 'muted'}
                                     align={isUser ? 'end' : 'start'}
+                                    className='orbit-bubble'
                                   >
-                                    <BubbleContent className='whitespace-pre-wrap'>
+                                    <BubbleContent
+                                      className={cn(
+                                        'whitespace-pre-wrap',
+                                        isUser ? 'orbit-bubble-me' : 'orbit-bubble-other'
+                                      )}
+                                    >
                                       {part.text}
                                     </BubbleContent>
                                   </Bubble>
@@ -182,7 +188,7 @@ export function AiChatDemo() {
           </MessageScroller>
         </MessageScrollerProvider>
 
-        <div className='flex shrink-0 items-center gap-2 border-t px-4 py-3'>
+        <div className='orbit-composer flex shrink-0 items-center gap-2 border-t border-border/50 bg-background/25 px-4 py-3'>
           <Button
             variant='outline'
             size='sm'
@@ -192,7 +198,7 @@ export function AiChatDemo() {
             Restart
           </Button>
           <LoadingButton
-            className='ml-auto'
+            className='ml-auto shadow-[0_0_28px_-12px_var(--primary)]'
             loading={isBusy}
             loadingLabel='Streaming response'
             disabled={!nextMessage}

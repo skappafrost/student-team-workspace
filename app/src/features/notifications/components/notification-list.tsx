@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
@@ -65,6 +66,7 @@ export function NotificationList({ filter = 'all' }: NotificationListProps) {
   } = useQuery(notificationsQueryOptions());
   const queryClient = useQueryClient();
   const router = useRouter();
+  const shouldReduceMotion = useReducedMotion() === true;
 
   const markReadMutation = useMutation({
     mutationFn: markNotificationAsRead,
@@ -105,16 +107,23 @@ export function NotificationList({ filter = 'all' }: NotificationListProps) {
   const unreadCount = notifications.filter((n) => n.status === 'unread').length;
 
   if (isPending) {
-    return <div className='text-muted-foreground text-sm'>Loading notifications</div>;
+    return (
+      <div className='flex flex-col gap-3'>
+        <div className='glass orbit-panel orbit-card h-24 animate-pulse' />
+        <div className='glass orbit-panel orbit-card h-24 animate-pulse' />
+        <div className='glass orbit-panel orbit-card h-24 animate-pulse' />
+        <span className='sr-only'>Loading notifications</span>
+      </div>
+    );
   }
 
   // Without this branch a failed fetch would fall through to "No
   // notifications", which reports an empty inbox rather than a broken one.
   if (isError) {
     return (
-      <Empty className='border py-16'>
+      <Empty className='glass orbit-panel orbit-card border-0 py-16'>
         <EmptyHeader>
-          <EmptyMedia variant='icon' className='size-12 rounded-full'>
+          <EmptyMedia variant='icon' className='orbit-chip orbit-chip-rose size-12 rounded-full'>
             <Icons.warning className='size-6' />
           </EmptyMedia>
           <EmptyTitle>Failed to load notifications</EmptyTitle>
@@ -133,8 +142,8 @@ export function NotificationList({ filter = 'all' }: NotificationListProps) {
 
   if (notifications.length === 0) {
     return (
-      <div className='flex flex-col items-center justify-center py-16'>
-        <Icons.notification className='text-muted-foreground/40 mb-3 h-10 w-10' />
+      <div className='glass orbit-panel orbit-card flex flex-col items-center justify-center py-16'>
+        <Icons.notification className='text-primary mb-3 h-10 w-10 drop-shadow-[0_0_14px_var(--primary)]' />
         <p className='text-muted-foreground text-sm'>No notifications</p>
       </div>
     );
@@ -143,8 +152,15 @@ export function NotificationList({ filter = 'all' }: NotificationListProps) {
   return (
     <div className='space-y-4'>
       <div className='flex items-center justify-between'>
-        <p className='text-muted-foreground text-sm'>
-          {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+        <p className='text-muted-foreground flex items-center gap-2 text-sm'>
+          {unreadCount > 0 ? (
+            <>
+              <span aria-hidden className='orbit-unread-dot inline-block size-1.5 rounded-full' />
+              {`${unreadCount} unread`}
+            </>
+          ) : (
+            'All caught up'
+          )}
         </p>
         {unreadCount > 0 && (
           <Button
@@ -161,74 +177,92 @@ export function NotificationList({ filter = 'all' }: NotificationListProps) {
         )}
       </div>
       <div className='flex flex-col gap-3'>
-        {visibleNotifications.map((notification) => (
-          <Card
-            key={notification.id}
-            role={notification.link ? 'link' : undefined}
-            tabIndex={notification.link ? 0 : undefined}
-            onClick={() => {
-              if (notification.status === 'unread') handleMarkAsRead(notification.id);
-              if (notification.link) router.push(notification.link);
-            }}
-            onKeyDown={(e) => {
-              if (notification.link && (e.key === 'Enter' || e.key === ' ')) {
-                e.preventDefault();
-                if (notification.status === 'unread') handleMarkAsRead(notification.id);
-                router.push(notification.link);
+        <AnimatePresence initial={false}>
+          {visibleNotifications.map((notification) => (
+            <motion.div
+              key={notification.id}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={
+                shouldReduceMotion ? { duration: 0 } : { duration: 0.22, ease: 'easeOut' }
               }
-            }}
-            className={`${
-              notification.status === 'unread' ? 'bg-muted/40' : ''
-            } ${notification.link ? 'hover:bg-accent/50 cursor-pointer transition-colors' : ''}`}
-          >
-            <CardContent className='p-4'>
-              <div className='flex items-start justify-between gap-4'>
-                <div className='min-w-0 flex-1 space-y-1'>
-                  <div className='flex items-center gap-2'>
+            >
+              <Card
+                role={notification.link ? 'link' : undefined}
+                tabIndex={notification.link ? 0 : undefined}
+                data-unread={notification.status === 'unread' ? 'true' : undefined}
+                onClick={() => {
+                  if (notification.status === 'unread') handleMarkAsRead(notification.id);
+                  if (notification.link) router.push(notification.link);
+                }}
+                onKeyDown={(e) => {
+                  if (notification.link && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    if (notification.status === 'unread') handleMarkAsRead(notification.id);
+                    router.push(notification.link);
+                  }
+                }}
+                className={`glass orbit-panel orbit-notice-card ring-0 ${
+                  notification.link ? 'cursor-pointer' : ''
+                }`}
+              >
+                <CardContent className='p-4'>
+                  <div className='flex items-start justify-between gap-4'>
+                    <div className='min-w-0 flex-1 space-y-1'>
+                      <div className='flex items-center gap-2'>
+                        {notification.status === 'unread' && (
+                          <span
+                            aria-hidden
+                            className='orbit-unread-dot size-1.5 shrink-0 rounded-full'
+                          />
+                        )}
+                        <h3
+                          className={
+                            notification.status === 'unread'
+                              ? 'text-foreground orbit-display font-semibold tracking-tight'
+                              : 'text-muted-foreground orbit-display font-medium tracking-tight'
+                          }
+                        >
+                          {notification.title}
+                        </h3>
+                        <Badge
+                          variant={badgeVariantByType[notification.type]}
+                          className='orbit-pill'
+                        >
+                          {notification.type}
+                        </Badge>
+                      </div>
+                      <p className='text-muted-foreground text-sm'>{notification.body}</p>
+                      <p className='text-muted-foreground/60 text-xs'>
+                        {formatDate(notification.createdAt)}
+                      </p>
+                    </div>
                     {notification.status === 'unread' && (
-                      <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-sky-500' />
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        className='hover:bg-primary/15 hover:text-primary h-8 w-8 shrink-0 transition-colors'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkAsRead(notification.id);
+                        }}
+                        disabled={markReadMutation.isPending}
+                        aria-label='Mark as read'
+                      >
+                        {markReadMutation.isPending ? (
+                          <Icons.spinner className='h-4 w-4 animate-spin' />
+                        ) : (
+                          <Icons.check className='h-4 w-4' />
+                        )}
+                      </Button>
                     )}
-                    <h3
-                      className={
-                        notification.status === 'unread'
-                          ? 'text-foreground font-semibold'
-                          : 'text-muted-foreground font-medium'
-                      }
-                    >
-                      {notification.title}
-                    </h3>
-                    <Badge variant={badgeVariantByType[notification.type]}>
-                      {notification.type}
-                    </Badge>
                   </div>
-                  <p className='text-muted-foreground text-sm'>{notification.body}</p>
-                  <p className='text-muted-foreground/60 text-xs'>
-                    {formatDate(notification.createdAt)}
-                  </p>
-                </div>
-                {notification.status === 'unread' && (
-                  <Button
-                    variant='ghost'
-                    size='icon'
-                    className='h-8 w-8 shrink-0'
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleMarkAsRead(notification.id);
-                    }}
-                    disabled={markReadMutation.isPending}
-                    aria-label='Mark as read'
-                  >
-                    {markReadMutation.isPending ? (
-                      <Icons.spinner className='h-4 w-4 animate-spin' />
-                    ) : (
-                      <Icons.check className='h-4 w-4' />
-                    )}
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );
