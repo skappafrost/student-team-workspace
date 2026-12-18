@@ -50,7 +50,7 @@ export function QuickAddCard({ onAdd }: QuickAddCardProps) {
         ref={buttonRef}
         variant='ghost'
         size='sm'
-        className='text-muted-foreground hover:text-foreground w-full justify-start'
+        className='text-muted-foreground hover:text-primary hover:bg-primary/10 w-full justify-start'
         onClick={startEditing}
       >
         <Icons.add />
@@ -90,9 +90,8 @@ export function QuickAddCard({ onAdd }: QuickAddCardProps) {
           }
         }}
         className={cn(
-          'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50',
-          'placeholder:text-muted-foreground text-sm shadow-xs transition-colors',
-          'focus-visible:ring-3 rounded-lg border px-2.5 py-2 outline-none resize-none'
+          'glass placeholder:text-muted-foreground text-sm',
+          'resize-none px-2.5 py-2 focus-visible:outline-none'
         )}
       />
       <div className='flex gap-1.5'>

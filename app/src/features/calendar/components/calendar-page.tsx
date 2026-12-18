@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import PageContainer from '@/components/layout/page-container';
+import { Icons } from '@/components/icons';
 import { startOfMonth, endOfMonth } from 'date-fns';
 import { toast } from 'sonner';
 import { CalendarView } from './calendar-view';
@@ -50,8 +51,9 @@ export default function CalendarPage() {
         <CreateEventDialog onSubmit={handleCreate} isSubmitting={isSubmitting}>
           <button
             type='button'
-            className='inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50'
+            className='bg-primary text-primary-foreground shadow-[0_0_28px_-8px_var(--primary)] hover:bg-primary/90 focus-visible:ring-ring inline-flex h-9 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50'
           >
+            <Icons.add className='size-4' aria-hidden='true' />
             New event
           </button>
         </CreateEventDialog>

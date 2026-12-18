@@ -55,10 +55,10 @@ function ReactionChips({
             aria-pressed={mine}
             aria-label={`${r.emoji} reaction, ${r.count} ${r.count === 1 ? 'person' : 'people'}`}
             className={cn(
-              'flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors',
+              'orbit-pill flex items-center gap-1 border px-2 py-0.5 text-xs transition-colors',
               mine
                 ? 'border-primary/60 bg-primary/15 text-primary'
-                : 'border-border/60 bg-background/70 text-foreground/80 hover:bg-muted'
+                : 'glass text-foreground/80 hover:text-foreground'
             )}
           >
             <span aria-hidden='true'>{r.emoji}</span>
@@ -75,7 +75,7 @@ function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
     <div
       role='menu'
       aria-label='Add reaction'
-      className='border-border/60 bg-background flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 shadow-sm'
+      className='glass orbit-pill flex items-center gap-0.5 px-1.5 py-0.5 shadow-lg'
     >
       {REACTION_EMOJIS.map((emoji) => (
         <button
@@ -125,10 +125,8 @@ function MessageBubble({
       </Avatar>
       <div
         className={cn(
-          'relative max-w-[80%] rounded-2xl border px-4 py-2.5 text-sm leading-relaxed sm:max-w-[70%]',
-          isMe
-            ? 'border-primary/40 bg-primary text-primary-foreground rounded-br-sm'
-            : 'bg-muted border-transparent rounded-bl-sm'
+          'orbit-bubble relative max-w-[80%] rounded-2xl border px-4 py-2.5 text-sm leading-relaxed sm:max-w-[70%]',
+          isMe ? 'orbit-bubble-me rounded-br-sm' : 'orbit-bubble-other rounded-bl-sm'
         )}
       >
         <p
@@ -198,8 +196,8 @@ export function MessageList({
       {roots.length === 0 ? (
         <Empty className='flex-1'>
           <EmptyHeader>
-            <EmptyMedia variant='icon' className='size-12 rounded-full'>
-              <Icons.chat className='size-6' />
+            <EmptyMedia variant='icon' className='glass orbit-pill size-12'>
+              <Icons.chat className='text-primary size-6' />
             </EmptyMedia>
             <EmptyTitle>No messages yet</EmptyTitle>
             <EmptyDescription>Start the conversation below.</EmptyDescription>
@@ -213,9 +211,9 @@ export function MessageList({
           return (
             <motion.div
               key={message.id}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               className='group flex flex-col gap-2'
             >
               <div className='flex items-center gap-2'>

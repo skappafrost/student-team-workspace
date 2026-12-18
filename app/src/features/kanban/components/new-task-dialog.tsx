@@ -52,9 +52,9 @@ export default function NewTaskDialog({ onSubmit }: NewTaskDialogProps) {
       <DialogTrigger render={<Button variant='secondary' size='sm' />}>
         + Add New Task
       </DialogTrigger>
-      <DialogContent className='sm:max-w-[425px]'>
+      <DialogContent className='glass orbit-panel sm:max-w-[425px]'>
         <DialogHeader>
-          <DialogTitle>Add New Task</DialogTitle>
+          <DialogTitle className='orbit-display tracking-tight'>Add New Task</DialogTitle>
           <DialogDescription>What do you want to get done today?</DialogDescription>
         </DialogHeader>
         <form id='task-form' className='grid gap-4 py-4' onSubmit={handleSubmit}>

@@ -18,11 +18,24 @@ interface TaskColumnProps extends Omit<React.ComponentProps<typeof KanbanColumn>
 
 export function TaskColumn({ value, label, tasks, onAdd, onOpen, ...props }: TaskColumnProps) {
   return (
-    <KanbanColumn value={value} className='w-full shrink-0 md:w-[320px]' {...props}>
-      <div className='flex items-center justify-between'>
+    <KanbanColumn
+      value={value}
+      className='orbit-kanban-column glass orbit-panel w-full shrink-0 md:w-[320px]'
+      {...props}
+    >
+      <div className='flex items-center justify-between gap-2 px-0.5 pt-0.5'>
         <div className='flex items-center gap-2'>
-          <span className='text-sm font-semibold'>{label}</span>
-          <Badge variant='secondary' className='pointer-events-none rounded-sm'>
+          <span
+            aria-hidden='true'
+            className='from-primary to-accent h-4 w-1 rounded-full bg-linear-to-b shadow-[0_0_12px_var(--primary)]'
+          />
+          <span className='orbit-display text-foreground text-sm font-semibold tracking-tight'>
+            {label}
+          </span>
+          <Badge
+            variant='outline'
+            className='orbit-chip orbit-chip-cyan pointer-events-none rounded-full px-2 text-[0.7rem] tabular-nums'
+          >
             {tasks.length}
           </Badge>
         </div>

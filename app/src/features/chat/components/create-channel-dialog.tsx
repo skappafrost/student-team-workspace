@@ -53,9 +53,9 @@ export function CreateChannelDialog({ onSubmit, isSubmitting }: CreateChannelDia
         <Icons.add className='size-4' />
         New channel
       </DialogTrigger>
-      <DialogContent className='sm:max-w-md'>
+      <DialogContent className='glass orbit-panel sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Create channel</DialogTitle>
+          <DialogTitle className='orbit-display tracking-tight'>Create channel</DialogTitle>
           <DialogDescription>Add a new channel to the current workspace.</DialogDescription>
         </DialogHeader>
         <form

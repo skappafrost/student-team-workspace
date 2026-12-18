@@ -166,11 +166,15 @@ export function KanbanBoard({
   };
 
   if (isLoading) {
-    return <div className='text-muted-foreground text-sm'>Loading tasks...</div>;
+    return (
+      <div className='text-muted-foreground glass orbit-pill px-4 py-2 text-sm'>
+        Loading tasks...
+      </div>
+    );
   }
 
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} className='orbit-kanban-board'>
       <Kanban
         value={columns}
         onValueChange={setColumns}
@@ -178,7 +182,7 @@ export function KanbanBoard({
         modifiers={[restrictToContainer]}
         onDragEnd={handleDragEnd}
       >
-        <div className='w-full overflow-x-auto rounded-md pb-4'>
+        <div className='glass orbit-panel w-full overflow-x-auto p-3 pb-4 sm:p-4'>
           <KanbanBoardPrimitive className='flex flex-col items-start gap-4 md:flex-row'>
             {COLUMNS.map((columnValue) => (
               <TaskColumn

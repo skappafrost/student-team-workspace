@@ -455,6 +455,42 @@
       "adaptation": "overview-dashboard.tsx keeps the existing ChartContainer/ChartTooltip wrappers, adds the four classic props to <Bar> and <Pie>, staggers animationBegin between the two series, and recolours bar cells and pie cells with Orbit chart tokens var(--chart-1..5) (cyan/violet/amber/mint/rose).",
       "status": "implemented",
       "evidence": "app/src/features/overview/components/overview-dashboard.tsx"
+    },
+    {
+      "slice": "Orbit inner views — chat motion",
+      "visual": "message bubbles enter with a short fade/rise and channel/DM rows lift with a primary-token glow on hover",
+      "source_id": "motion__react-motion-component",
+      "source_url": "https://motion.dev/docs/react-motion-component",
+      "source_path": null,
+      "license": "MIT (motion)",
+      "took": "`motion.div` with `initial`/`animate` opacity + y (duration 0.28, cubic-bezier [0.16, 1, 0.3, 1]) gated by `useReducedMotion()`, and `motion.button` `whileTap={{ scale: 0.98 }}` on selectable list rows.",
+      "adaptation": "message-list.tsx keeps the existing chronological roots map and `role='group'` bubble wrapper, switching the entrance to a y-only rise (no scale) and leaving exit unmounted so realtime optimistic→settled swaps never leave a duplicate text node. channel-list.tsx keeps its `motion.button` rows and moves the hover lift/glow into CSS classes (.orbit-chat-item) so reduced-motion can reset it; new-dm-dialog.tsx reuses the same hover class.",
+      "status": "implemented",
+      "evidence": "app/src/features/chat/components/message-list.tsx; app/src/features/chat/components/channel-list.tsx; app/src/styles/globals.css (.orbit-chat-item, .orbit-bubble)"
+    },
+    {
+      "slice": "Orbit inner views — kanban cards",
+      "visual": "kanban task cards tilt in 3D under the pointer inside glass columns, with a primary-token glow when hovered",
+      "source_id": "ui-kit__aceternity-3d-card-effect",
+      "source_url": "https://ui.aceternity.com/components/3d-card-effect",
+      "source_path": null,
+      "license": "n/a — evaluated as a spec; code NOT copied (reuses the repo's own TiltCard)",
+      "took": "the pointer-tracked perspective card model: rotateX/rotateY derived from pointer offset inside the card bounds with perspective 1200px (already encapsulated in components/orbit/tilt-card.tsx, cap 4° here instead of the default 6°).",
+      "adaptation": "task-card.tsx mounts <TiltCard maxTilt={4}> inside the KanbanItem render div so dnd-kit's inline sortable transform stays on the outer node and the tilt transform lives on the inner motion.div; glass/glow-border classes give the card surface and .orbit-kanban-card adds the hover/focus glow. Priority badge reads var(--chart-1..5) via .orbit-chip-* classes. Drag/drop handlers, value/id props and the card text are untouched; column drop-target highlight is CSS-only (:has([data-dragging]) inside .orbit-kanban-board).",
+      "status": "implemented",
+      "evidence": "app/src/features/kanban/components/task-card.tsx; app/src/features/kanban/components/board-column.tsx; app/src/features/kanban/components/kanban-board.tsx; app/src/components/orbit/tilt-card.tsx; app/src/styles/globals.css (.orbit-kanban-card, .orbit-kanban-board, .orbit-chip-*)"
+    },
+    {
+      "slice": "Orbit inner views — glass surfaces and token chips",
+      "visual": "translucent glass chat panel/composer, kanban board/columns and calendar month card, with primary/chart-token event and priority chips",
+      "source_id": "design-system__tailwindcss",
+      "source_url": "https://tailwindcss.com/docs/background-color",
+      "source_path": null,
+      "license": "MIT (Tailwind CSS)",
+      "took": "translucent fills built by mixing a token with transparent (color-mix(in oklch, var(--token) N%, transparent)) over a blur, plus opacity-modified utility tints for hover states.",
+      "adaptation": "globals.css adds .orbit-chat-item, .orbit-bubble-*, .orbit-composer:focus-within, .orbit-chip-{cyan,violet,amber,mint,rose}, .orbit-kanban-column/card/board under the existing .glass/.glow-border/.orbit-panel/.orbit-pill/.orbit-card/.orbit-display/.text-glow utilities; every colour is derived from var(--primary), var(--accent), var(--card), var(--foreground) or var(--chart-1..5) (no hardcoded hex). CalendarView wraps react-day-picker's single .table-fixed w-full <table> in a glass card and keeps its 7-column geometry, day-button + first-span date markup and the single header 'New event' button intact.",
+      "status": "implemented",
+      "evidence": "app/src/styles/globals.css; app/src/features/calendar/components/calendar-view.tsx; app/src/features/calendar/components/calendar-page.tsx; app/src/features/chat/components/chat-page.tsx; app/src/features/chat/components/message-input.tsx; app/src/features/kanban/components/board-column.tsx"
     }
   ],
   "_gaps": [

@@ -109,7 +109,7 @@ function BoardSkeleton() {
       aria-label='Loading projects'
     >
       {[0, 1, 2].map((col) => (
-        <div key={col} className='bg-muted/40 flex flex-col gap-3 rounded-xl border p-3'>
+        <div key={col} className='glass orbit-panel flex flex-col gap-3 p-3'>
           <Skeleton className='h-4 w-24' />
           <Skeleton className='h-20 w-full rounded-lg' />
           <Skeleton className='h-20 w-full rounded-lg' />
@@ -126,10 +126,10 @@ function EmptyState({ projects, isLoading, onSelect }: EmptyStateProps) {
   }
   if (projects.length === 0) {
     return (
-      <Empty className='border py-16'>
+      <Empty className='glass orbit-panel py-16'>
         <EmptyHeader>
-          <EmptyMedia variant='icon' className='size-12 rounded-full'>
-            <Icons.kanban className='size-6' />
+          <EmptyMedia variant='icon' className='glass orbit-pill size-12'>
+            <Icons.kanban className='text-primary size-6' />
           </EmptyMedia>
           <EmptyTitle>No projects yet</EmptyTitle>
           <EmptyDescription>
@@ -149,7 +149,7 @@ function EmptyState({ projects, isLoading, onSelect }: EmptyStateProps) {
     );
   }
   return (
-    <Empty className='border p-8'>
+    <Empty className='glass orbit-panel p-8'>
       <EmptyHeader>
         <EmptyTitle>Select a project to view its kanban board</EmptyTitle>
       </EmptyHeader>

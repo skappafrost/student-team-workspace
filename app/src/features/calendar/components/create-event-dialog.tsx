@@ -111,9 +111,9 @@ export function CreateEventDialog({ onSubmit, isSubmitting, children }: CreateEv
           }
         />
       )}
-      <DialogContent className='sm:max-w-md'>
+      <DialogContent className='glass orbit-panel sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Create event</DialogTitle>
+          <DialogTitle className='orbit-display tracking-tight'>Create event</DialogTitle>
           <DialogDescription>Add a new event to the calendar.</DialogDescription>
         </DialogHeader>
         <form

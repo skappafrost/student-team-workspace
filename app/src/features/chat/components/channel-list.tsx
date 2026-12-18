@@ -47,10 +47,12 @@ export function ChannelList({
   }, [dms, search]);
 
   return (
-    <div className='border-border/40 bg-background/75 flex h-full min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border p-3 backdrop-blur lg:rounded-3xl lg:p-4'>
+    <div className='glass orbit-panel flex h-full min-w-0 flex-col gap-4 overflow-hidden p-3 lg:p-4'>
       <div className='flex items-center justify-between gap-3'>
         <div>
-          <p className='text-foreground text-sm font-semibold'>Channels</p>
+          <p className='orbit-display text-foreground text-sm font-semibold tracking-tight'>
+            Channels
+          </p>
           <p className='text-muted-foreground text-xs'>
             {channels.length} channel{channels.length === 1 ? '' : 's'}
           </p>
@@ -58,7 +60,7 @@ export function ChannelList({
         <div className='flex items-center gap-2'>
           <Badge
             variant='outline'
-            className='bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary border-border/50 rounded-full border px-3 py-1 text-[0.7rem] tracking-[0.24em] uppercase'
+            className='border-primary/30 bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary rounded-full border px-3 py-1 text-[0.7rem] tracking-[0.24em] uppercase shadow-[0_0_18px_-10px_var(--primary)]'
           >
             Live
           </Badge>
@@ -71,7 +73,7 @@ export function ChannelList({
       </label>
       <div className='relative'>
         <Icons.search
-          className='text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2'
+          className='text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2'
           aria-hidden='true'
         />
         <Input
@@ -80,7 +82,7 @@ export function ChannelList({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder='Search channels'
-          className='border-border/40 bg-background/60 text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/40 w-full rounded-2xl pl-10 text-sm focus-visible:ring-2'
+          className='glass text-foreground placeholder:text-muted-foreground/70 w-full pl-10 text-sm'
         />
       </div>
 
@@ -96,16 +98,12 @@ export function ChannelList({
               type='button'
               onClick={() => onSelect(channel.id)}
               aria-current={isActive ? 'true' : undefined}
-              className={cn(
-                'focus-visible:ring-primary/50 focus-visible:ring-offset-background group relative flex w-full items-center gap-3 rounded-2xl border border-transparent p-3 text-left transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-                isActive
-                  ? 'border-primary/40 bg-primary/10'
-                  : 'bg-background/70 hover:border-border/40 hover:bg-muted/40'
-              )}
+              data-active={isActive ? '' : undefined}
+              className='orbit-chat-item focus-visible:ring-primary/50 focus-visible:ring-offset-background group relative flex w-full items-center gap-3 rounded-2xl border border-transparent p-3 text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
               role='listitem'
               whileTap={{ scale: 0.98 }}
             >
-              <Avatar className='border-border/40 bg-background/80 text-foreground h-10 w-10 rounded-2xl border shrink-0'>
+              <Avatar className='border-primary/20 bg-background/60 text-foreground h-10 w-10 shrink-0 rounded-2xl border'>
                 <AvatarFallback className='bg-primary/15 text-primary rounded-2xl text-sm font-medium'>
                   {channel.name.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
@@ -156,16 +154,12 @@ export function ChannelList({
                       type='button'
                       onClick={() => onSelect(dm.id)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={cn(
-                        'focus-visible:ring-primary/50 focus-visible:ring-offset-background group relative flex w-full items-center gap-3 rounded-2xl border border-transparent p-3 text-left transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-                        isActive
-                          ? 'border-primary/40 bg-primary/10'
-                          : 'bg-background/70 hover:border-border/40 hover:bg-muted/40'
-                      )}
+                      data-active={isActive ? '' : undefined}
+                      className='orbit-chat-item focus-visible:ring-primary/50 focus-visible:ring-offset-background group relative flex w-full items-center gap-3 rounded-2xl border border-transparent p-3 text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
                       role='listitem'
                       whileTap={{ scale: 0.98 }}
                     >
-                      <Avatar className='border-border/40 bg-background/80 text-foreground h-10 w-10 rounded-full border shrink-0'>
+                      <Avatar className='border-primary/20 bg-background/60 text-foreground h-10 w-10 shrink-0 rounded-full border'>
                         <AvatarFallback className='bg-primary/15 text-primary rounded-full text-sm font-medium'>
                           {label.slice(0, 2).toUpperCase()}
                         </AvatarFallback>

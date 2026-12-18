@@ -33,21 +33,21 @@ export function MessageInput({
   return (
     <form onSubmit={handleSubmit} className='shrink-0' aria-label='Message composer'>
       {replyingTo && (
-        <div className='mb-2 flex items-center justify-between rounded-lg border border-border/40 bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground'>
+        <div className='glass mb-2 flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-muted-foreground'>
           <span>
-            Replying to <span className='font-medium text-foreground'>{replyingTo}</span>
+            Replying to <span className='text-foreground font-medium'>{replyingTo}</span>
           </span>
           <button
             type='button'
             onClick={onCancelReply}
-            className='text-muted-foreground hover:text-foreground'
+            className='text-muted-foreground hover:text-foreground orbit-pill px-1'
             aria-label='Cancel reply'
           >
             ✕
           </button>
         </div>
       )}
-      <div className='border-border/40 bg-background/80 flex items-end gap-2 rounded-2xl border p-3 backdrop-blur sm:gap-3 sm:rounded-3xl sm:p-4'>
+      <div className='glass orbit-panel orbit-composer flex items-end gap-2 p-3 backdrop-blur sm:gap-3 sm:p-4'>
         <Textarea
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -71,7 +71,7 @@ export function MessageInput({
             type='submit'
             size='icon'
             disabled={!value.trim() || disabled}
-            className='bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary/40 focus-visible:ring-offset-background size-8 rounded-full shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:size-10'
+            className='bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary/40 focus-visible:ring-offset-background size-8 rounded-full shadow-[0_0_22px_-6px_var(--primary)] transition hover:shadow-[0_0_30px_-4px_var(--primary)] focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:size-10'
             aria-label='Send message'
           >
             <Icons.send className='h-3.5 w-3.5 sm:h-4 sm:w-4' aria-hidden='true' />

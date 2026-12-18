@@ -52,7 +52,7 @@ interface TaskDetailSheetProps {
 export function TaskDetailSheet({ task, onOpenChange }: TaskDetailSheetProps) {
   return (
     <Sheet open={!!task} onOpenChange={onOpenChange}>
-      <SheetContent className='gap-0 p-0 sm:max-w-md' aria-describedby={undefined}>
+      <SheetContent className='orbit-panel gap-0 p-0 sm:max-w-md' aria-describedby={undefined}>
         {task && <TaskDetailBody key={task.id} task={task} />}
       </SheetContent>
     </Sheet>
@@ -106,7 +106,7 @@ function TaskDetailBody({ task }: { task: Task }) {
   return (
     <>
       <SheetHeader>
-        <SheetTitle className='line-clamp-2 pr-8'>{title}</SheetTitle>
+        <SheetTitle className='orbit-display line-clamp-2 pr-8 tracking-tight'>{title}</SheetTitle>
         <SheetDescription render={<div className='flex items-center gap-2 pt-1' />}>
           <Badge variant={priorityVariant} className='rounded-sm text-[11px] capitalize'>
             {PRIORITY_LABEL[priority]}

@@ -406,7 +406,11 @@ export default function ChatPage() {
       pageDescription='Workspace channels and messages.'
       pageHeaderAction={
         presence.hidden ? undefined : (
-          <Badge variant='secondary' aria-label='Members online now'>
+          <Badge
+            variant='secondary'
+            aria-label='Members online now'
+            className='border-primary/30 bg-primary/10 text-primary rounded-full border px-3 py-1 shadow-[0_0_20px_-10px_var(--primary)]'
+          >
             {onlineCount} online
           </Badge>
         )
@@ -414,7 +418,7 @@ export default function ChatPage() {
     >
       <div
         className={cn(
-          'border-border/50 bg-background/70 relative grid h-[calc(100dvh-10rem)] w-full gap-3 overflow-hidden rounded-2xl border p-3 backdrop-blur-xl sm:p-4 lg:grid-cols-[320px_1fr] lg:rounded-3xl'
+          'glass orbit-panel orbit-card relative grid h-[calc(100dvh-10rem)] w-full gap-3 overflow-hidden p-3 sm:p-4 lg:grid-cols-[320px_1fr]'
         )}
       >
         <ChannelList
@@ -443,9 +447,9 @@ export default function ChatPage() {
         <div className='flex min-h-0 flex-col gap-3 overflow-hidden rounded-2xl border border-transparent bg-transparent sm:gap-4'>
           {selectedChannel ? (
             <>
-              <header className='border-border/40 bg-background/80 flex items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur sm:px-6'>
-                <div>
-                  <h2 className='text-foreground text-base font-semibold sm:text-lg'>
+              <header className='glass orbit-panel flex items-center justify-between gap-3 px-4 py-3 sm:px-6'>
+                <div className='min-w-0'>
+                  <h2 className='orbit-display text-foreground text-glow truncate text-base font-semibold tracking-tight sm:text-lg'>
                     {selectedDM
                       ? (selectedDM.peer_name ?? 'Direct message')
                       : `#${selectedChannel.name}`}
@@ -471,7 +475,7 @@ export default function ChatPage() {
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder='Search messages…'
-                    className='border-border/40 bg-background/60 h-8 w-40 rounded-xl text-xs sm:w-56'
+                    className='glass h-8 w-40 rounded-xl text-xs sm:w-56'
                   />
                   {searchQuery ? (
                     <Button
@@ -562,7 +566,9 @@ export default function ChatPage() {
             </>
           ) : (
             <div className='flex flex-1 items-center justify-center'>
-              <p className='text-muted-foreground text-sm'>Select a channel to start chatting.</p>
+              <p className='text-muted-foreground orbit-pill glass px-5 py-2.5 text-sm'>
+                Select a channel to start chatting.
+              </p>
             </div>
           )}
         </div>

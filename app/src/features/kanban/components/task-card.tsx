@@ -1,8 +1,17 @@
 'use client';
 
+import TiltCard from '@/components/orbit/tilt-card';
 import { Badge } from '@/components/ui/badge';
 import { KanbanItem } from '@/components/ui/kanban';
-import type { Task } from '../api/types';
+import { cn } from '@/lib/utils';
+import type { Task, TaskPriority } from '../api/types';
+
+const PRIORITY_CHIP: Record<TaskPriority, string> = {
+  low: 'orbit-chip-mint',
+  medium: 'orbit-chip-violet',
+  high: 'orbit-chip-amber',
+  urgent: 'orbit-chip-rose'
+};
 
 interface TaskCardProps extends Omit<React.ComponentProps<typeof KanbanItem>, 'value'> {
   task: Task;
@@ -16,7 +25,7 @@ export function TaskCard({ task, onOpen, ...props }: TaskCardProps) {
       {...props}
       render={
         <div
-          className='bg-card hover:bg-accent/40 cursor-pointer rounded-md border p-3 shadow-xs transition-colors'
+          className='orbit-kanban-card glass glow-border focus-visible:ring-primary/50 cursor-pointer p-3 focus-visible:ring-2 focus-visible:outline-none'
           role='button'
           tabIndex={0}
           aria-label={`Open details for ${task.title}`}
@@ -30,18 +39,15 @@ export function TaskCard({ task, onOpen, ...props }: TaskCardProps) {
         />
       }
     >
-      <div className='flex flex-col gap-2'>
+      <TiltCard maxTilt={4} className='flex flex-col gap-2'>
         <div className='flex items-center justify-between gap-2'>
-          <span className='line-clamp-1 text-sm font-medium'>{task.title}</span>
+          <span className='text-foreground line-clamp-1 text-sm font-medium'>{task.title}</span>
           <Badge
-            variant={
-              task.priority === 'high' || task.priority === 'urgent'
-                ? 'destructive'
-                : task.priority === 'medium'
-                  ? 'warning'
-                  : 'secondary'
-            }
-            className='pointer-events-none h-5 rounded-sm px-1.5 text-[11px] capitalize'
+            variant='outline'
+            className={cn(
+              'orbit-chip pointer-events-none h-5 rounded-md px-1.5 text-[11px] capitalize',
+              PRIORITY_CHIP[task.priority]
+            )}
           >
             {task.priority}
           </Badge>
@@ -49,7 +55,7 @@ export function TaskCard({ task, onOpen, ...props }: TaskCardProps) {
         {task.description && (
           <p className='text-muted-foreground line-clamp-2 text-xs'>{task.description}</p>
         )}
-      </div>
+      </TiltCard>
     </KanbanItem>
   );
 }
