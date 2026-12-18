@@ -831,14 +831,6 @@
   mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 25%, transparent 78%);
 }
 
-.orbit-nav-scrolled {
-  background: rgb(5 10 22 / 0.62);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 18px 44px -20px rgb(0 0 0 / 0.85),
-    0 0 36px -14px rgb(27 229 238 / 0.4);
-}
-
 .orbit-lift {
   transition: transform 0.25s ease;
 }
@@ -860,56 +852,6 @@
   box-shadow: 0 0 20px -4px rgb(27 229 238 / 0.9);
 }
 
-/* Static CSS-gradient orb: the dynamic-import placeholder and the
-   prefers-reduced-motion stand-in for the WebGL Orbital Core. */
-.orbit-fallback-orb {
-  position: relative;
-  width: min(68%, 420px);
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background:
-    radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.5), transparent 26%),
-    radial-gradient(circle at 68% 72%, rgb(162 114 255 / 0.55), transparent 58%),
-    radial-gradient(circle at 50% 50%, rgb(27 229 238 / 0.38), transparent 56%),
-    radial-gradient(circle at 50% 50%, #0c1421 0%, #050a16 74%);
-  box-shadow:
-    0 0 90px rgb(27 229 238 / 0.22),
-    0 0 160px rgb(162 114 255 / 0.2),
-    inset 0 0 70px rgb(27 229 238 / 0.16);
-}
-
-.orbit-fallback-orb::before,
-.orbit-fallback-orb::after {
-  content: '';
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-}
-
-.orbit-fallback-orb::before {
-  inset: -16%;
-  border: 1px solid rgb(27 229 238 / 0.22);
-  background: conic-gradient(
-    from 120deg,
-    transparent 0deg,
-    rgb(27 229 238 / 0.16) 90deg,
-    transparent 200deg,
-    rgb(162 114 255 / 0.18) 300deg,
-    transparent 360deg
-  );
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 1.5px),
-    #000 calc(100% - 1px)
-  );
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-}
-
-.orbit-fallback-orb::after {
-  inset: 12%;
-  border: 1px solid rgb(255 255 255 / 0.08);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html:has(.orbit-landing) {
     scroll-behavior: smooth;
@@ -921,9 +863,7 @@
     transform: none;
   }
 
-  /* Kinetic hero fragments are server-rendered in their pre-animation
-     state; reveal them immediately when motion is not wanted. */
-  .orbit-kinetic [data-kinetic-word],
+  /* Reveal elements are shown immediately when motion is not wanted. */
   .orbit-reveal {
     opacity: 1 !important;
     transform: none !important;

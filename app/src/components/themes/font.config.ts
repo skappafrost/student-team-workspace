@@ -7,6 +7,7 @@ import {
   Instrument_Sans,
   Inter,
   JetBrains_Mono,
+  Newsreader,
   Playfair_Display,
   Noto_Sans_Mono,
   Outfit,
@@ -95,6 +96,13 @@ const fontJetBrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono'
 });
 
+// Editorial serif for the Ferrofluid landing hero (normal + italic accent word).
+const fontNewsreader = Newsreader({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  variable: '--font-newsreader'
+});
+
 const fontMerriweather = localFont({
   src: '../../fonts/merriweather.woff2',
   weight: '300 900',
@@ -133,6 +141,7 @@ export const fontVariables = cn(
   fontOutfit.variable,
   fontSpaceMono.variable,
   fontJetBrainsMono.variable,
+  fontNewsreader.variable,
   fontMerriweather.variable,
   fontPlayfairDisplay.variable,
   fontJakarta.variable,

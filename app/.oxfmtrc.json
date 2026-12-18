@@ -15,6 +15,7 @@
     "out/**",
     "build/**",
     "node_modules/**",
+    "src/components/landing/ferrofluid/**",
     "scripts/**",
     "pnpm-lock.yaml",
     "**/*.md",

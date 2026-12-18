@@ -563,6 +563,17 @@
       "adaptation": "globals.css adds .orbit-auth-backdrop (radial-gradient fields mixed from var(--primary)/var(--accent) over a darkened var(--background), plus a masked grid ::before), .orbit-auth-card and .orbit-auth-panel (split-card brand panel with a radial glow orb). AuthForm renders the split glass card with the brand aside hidden below lg while preserving form method=post, the #email/#password fields, submit texts and sign-in/sign-up links; sign-in/sign-up pages, onboarding, invite-accept, not-found and global-error (self-contained inline fallback, since root layout styles are absent) adopt the same backdrop/card. No MDN sample code copied.",
       "status": "implemented",
       "evidence": "app/src/styles/globals.css; app/src/app/auth/AuthForm.tsx; app/src/app/auth/sign-in/page.tsx; app/src/app/auth/sign-up/page.tsx; app/src/features/workspace/components/onboarding-wizard.tsx; app/src/app/onboarding/page.tsx; app/src/features/workspace/components/accept-invite-card.tsx; app/src/app/not-found.tsx; app/src/app/global-error.tsx"
+    },
+    {
+      "slice": "Orbit landing hero — Ferrofluid",
+      "visual": "full-bleed Ferrofluid hero: WebGL shader animating a ferrofluid photo through an intensity map, with its own bar, stepped serif headline, sub, arrow links, caption and control foot",
+      "source_url": "https://devault.design/threejs-examples/ferrofluid",
+      "source_path": null,
+      "license": "Free to use in your own and your clients' projects (Devault)",
+      "took": "full hero section module: WebGL ferrofluid shader on a photo+map, pointer magnet + click pulse, stepped serif headline, control bar",
+      "adaptation": "Teamspace copy, Orbit palette (#050a16 / #eef4fb / #1BE5EE), Newsreader via next/font, self-hosted image+map under /public/ferrofluid, dynamic import keeps three out of other routes, bar links patched to #features/#workflow + /auth links",
+      "status": "implemented",
+      "evidence": "app/src/components/landing/ferrofluid-hero.tsx; app/src/components/landing/ferrofluid/ferrofluid.js; app/src/components/themes/font.config.ts; app/src/app/page.tsx; app/public/ferrofluid/ferrofluid.webp; app/public/ferrofluid/ferrofluid-map.webp"
     }
   ],
   "_gaps": [
