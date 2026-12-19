@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Icons } from '@/components/icons';
-import FerrofluidHero from '@/components/landing/ferrofluid-hero';
+import HeroSection from '@/components/landing/hero-section';
+import OrbitNavbar from '@/components/landing/orbit-navbar';
 import ScrollStory from '@/components/landing/scroll-story';
 import { cn } from '@/lib/utils';
 
@@ -51,8 +52,10 @@ export default async function LandingPage() {
 
   return (
     <div className='orbit-landing bg-background text-foreground relative min-h-svh overflow-x-clip'>
+      <OrbitNavbar />
+
       <main>
-        <FerrofluidHero />
+        <HeroSection />
 
         <section id='features' className='relative scroll-mt-24 py-24 sm:py-32'>
           <div
