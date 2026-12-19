@@ -572,7 +572,7 @@
       "source_path": null,
       "license": "MIT (@react-three/fiber)",
       "took": "the <Canvas> prop surface: `dpr={[1, 1.75]}` pixel-ratio range, `gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}`, `camera={{ position: [0, 0.4, 6.4], fov: 42 }}` and `frameloop` ('always' | 'never') to pause the render loop.",
-      "adaptation": "app/src/components/landing/orbit-deck.tsx mounts the Canvas inside a module loaded with next/dynamic(..., { ssr: false }) from hero-section.tsx so three stays out of the other routes. An IntersectionObserver (rootMargin 160px) on the wrapper toggles frameloop 'always'/'never' and clears the document cursor and hover preview when the hero leaves the viewport. No postprocessing, no shadow maps; the deck group scales to fit the visible width using useThree().viewport.",
+      "adaptation": "app/src/components/landing/orbit-deck.tsx mounts the Canvas inside a module loaded with next/dynamic(..., { ssr: false }) from hero-section.tsx so three stays out of the other routes. An IntersectionObserver (rootMargin 160px) on the wrapper toggles frameloop 'always'/'never' and clears the document cursor and hover preview when the hero leaves the viewport. No postprocessing, no shadow maps; the deck group scales with fitScale = min(1, viewport.width / 7.6, viewport.height / 5.6) from useThree().viewport so the five-tile ellipse fits at 1440×900 and stays inside the canvas at 390×844.",
       "status": "implemented",
       "evidence": "app/src/components/landing/orbit-deck.tsx; app/src/components/landing/hero-section.tsx"
     },
@@ -596,19 +596,19 @@
       "source_path": null,
       "license": "MIT (@react-three/fiber)",
       "took": "mesh pointer event props `onPointerOver`, `onPointerOut`, `onPointerDown`, `onClick` with `event.stopPropagation()` and `event.nativeEvent` client coordinates.",
-      "adaptation": "FeatureTile attaches the handlers to the drei RoundedBox mesh while the decorative card-face accents opt out of raycasting, so hover cannot flicker between child meshes. Over/out set document.body.style.cursor and call onHover(index|null); click calls onSelect(index), or onOpen(index) when the tile is already active, and an 8px pointerdown→click movement threshold keeps an OrbitControls drag from counting as a click. No window-level pointermove listeners were added.",
+      "adaptation": "FeatureTile attaches the handlers to the drei RoundedBox mesh; the in-tile name label is a drei <Html> DOM overlay whose wrapper and content both set pointer-events: none, so hover/click still land on the card and cannot flicker between child meshes. Over/out set document.body.style.cursor and call onHover(index|null); click calls onSelect(index), or onOpen(index) when the tile is already active, and an 8px pointerdown→click movement threshold keeps an OrbitControls drag from counting as a click. No window-level pointermove listeners were added.",
       "status": "implemented",
       "evidence": "app/src/components/landing/orbit-deck.tsx"
     },
     {
       "slice": "Orbit landing: Orbit Deck hero",
-      "visual": "drag-to-orbit camera with damping, idle auto-rotate and a polar clamp that keeps the deck near eye level",
+      "visual": "drag-to-orbit camera with damping, idle auto-rotate and polar/azimuth clamps that keep the screen-facing tile ellipse readable",
       "source_id": "drei__orbit-controls",
       "source_url": "https://drei.docs.pmnd.rs/controls/introduction",
       "source_path": null,
       "license": "MIT (@react-three/drei; OrbitControls re-exported from three-stdlib)",
-      "took": "the <OrbitControls> prop surface: `enablePan={false}`, `enableZoom={false}`, `enableDamping`, `dampingFactor={0.08}`, `autoRotate`, `autoRotateSpeed={0.55}`, `minPolarAngle={Math.PI/2 - 0.5}`, `maxPolarAngle={Math.PI/2 + 0.55}`.",
-      "adaptation": "drei's dedicated OrbitControls doc URL returns 404, so the controls overview page (which lists OrbitControls, HTTP 200) is cited instead. orbit-deck.tsx renders <OrbitControls> inside the Canvas with autoRotate={!reducedMotion}; wheel zoom and pan are disabled so scrolling is not hijacked and the polar bounds stop the camera flipping under the deck. The tiles live in the deck group (not the camera) and use drei Billboard so they still face the viewer while orbiting.",
+      "took": "the <OrbitControls> prop surface: `enablePan={false}`, `enableZoom={false}`, `enableDamping`, `dampingFactor={0.08}`, `autoRotate`, `autoRotateSpeed={0.25}`, `minPolarAngle={Math.PI/2 - 0.5}`, `maxPolarAngle={Math.PI/2 + 0.55}`, `minAzimuthAngle={-0.65}`, `maxAzimuthAngle={0.65}`.",
+      "adaptation": "drei's dedicated OrbitControls doc URL returns 404, so the controls overview page (which lists OrbitControls, HTTP 200) is cited instead. orbit-deck.tsx renders <OrbitControls> inside the Canvas with autoRotate={!reducedMotion}; wheel zoom and pan are disabled so scrolling is not hijacked and the polar bounds stop the camera flipping under the deck. Because the five tiles now sit on a screen-facing XY ellipse, the azimuth is clamped to ±0.65 rad (autoRotate parks at the clamp after ~25s) so the camera never orbits edge-on to the ellipse and hides tiles behind the core; the tiles live in the deck group (not the camera) and use drei Billboard + an overlaid Html label so they still face the viewer.",
       "status": "implemented",
       "evidence": "app/src/components/landing/orbit-deck.tsx"
     },
@@ -620,7 +620,7 @@
       "source_path": null,
       "license": "MIT (@react-three/drei)",
       "took": "`<RoundedBox args={[1.55, 0.98, 0.08]} radius={0.14} smoothness={4}>` and its single-material child slot.",
-      "adaptation": "Each tile is a RoundedBox carrying meshPhysicalMaterial color '#0c1626', metalness 0.35, roughness 0.18, clearcoat 1, transparent opacity 0.82, emissive = the feature's Orbit chart hex (Chat #1BE5EE, Kanban #A272FF, Wiki #FCB953, Files #5CDE9B, Deadlines #FD6178) and emissiveIntensity 0.22 rest → 1.1 hover → 1.5 active. A flat circle dot plus two plane text bars sit just above the front face as card affordances; no textures or external assets.",
+      "adaptation": "Each tile is a RoundedBox carrying meshPhysicalMaterial color '#0c1626', metalness 0.35, roughness 0.18, clearcoat 1, transparent opacity 0.82, emissive = the feature's Orbit chart hex (Chat #1BE5EE, Kanban #A272FF, Wiki #FCB953, Files #5CDE9B, Deadlines #FD6178) and emissiveIntensity 0.22 rest → 1.1 hover → 1.5 active. The five tiles sit on a screen-facing ellipse around the core: θ_i = i·2π/5 + π/2 (i=0 at top), x = cosθ·2.55, y = sinθ·1.5, z = sinθ·0.85, all scaled by fitScale; the card face carries no texture — each tile's dot + name (+ '· pinned' when active) is a drei <Html> DOM label (see drei__html).",
       "status": "implemented",
       "evidence": "app/src/components/landing/orbit-deck.tsx; app/src/components/landing/orbit-deck-data.ts"
     },
@@ -632,7 +632,19 @@
       "source_path": null,
       "license": "MIT (@react-three/drei)",
       "took": "`<Billboard>` wrapping a group so its quaternion tracks the active camera each frame.",
-      "adaptation": "Each FeatureTile wraps its animated group in <Billboard> inside a drei <Float>, so the rounded card and its face accents face the camera wherever OrbitControls drags the view; no manual lookAt math is authored.",
+      "adaptation": "Each FeatureTile wraps its animated group in <Billboard> inside a drei <Float>, so the rounded card and its overlaid Html name label face the camera wherever OrbitControls drags the view; no manual lookAt math is authored.",
+      "status": "implemented",
+      "evidence": "app/src/components/landing/orbit-deck.tsx"
+    },
+    {
+      "slice": "Orbit landing: Orbit Deck hero",
+      "visual": "in-tile feature name labels (coloured dot + Space Grotesk uppercase name + active '· pinned' hint) projected over the R3F canvas",
+      "source_id": "drei__html",
+      "source_url": "https://drei.docs.pmnd.rs/misc/html",
+      "source_path": null,
+      "license": "MIT (@react-three/drei)",
+      "took": "`<Html center portal={ref} position={[0, 0, 0.05]} distanceFactor={4.914 * fitScale} zIndexRange={[10, 0]} pointerEvents='none' wrapperClass='pointer-events-none select-none' style={{ pointerEvents: 'none' }}>` wrapping a flex div with a feature-colour dot and the uppercase name.",
+      "adaptation": "Each FeatureTile replaces the old circle/plane placeholder accents with one drei <Html> label inside the Billboard/Float group, so it tracks the billboarded card in 3D while staying crisp DOM text. distanceFactor 4.914 × fitScale (2·tan(21°)·6.4 ≈ 4.914) keeps label size proportional to the fitted tiles at every viewport; pointer-events: none on the outer wrapper and inner content lets hover/click pass through to the RoundedBox. OrbitDeck mounts a pointer-events-none absolute overlay div as a sibling of <Canvas> before the Canvas (gated by a one-tick portalReady state) and passes its ref as Html's portal: this avoids React 19 / drei 10.7.9 dropping the first Html label (empty wrapper) when the R3F event layer connects after mount. Styles: Space Grotesk (var(--font-display)) 12px (15px below sm), font-semibold, uppercase, tracking 0.16em (0.1em below sm), colour #eef4fb, feature-colour dot/glow and dark text-shadow; the active tile appends '· pinned' in the feature colour with a dark text-shadow (hidden below sm).",
       "status": "implemented",
       "evidence": "app/src/components/landing/orbit-deck.tsx"
     },

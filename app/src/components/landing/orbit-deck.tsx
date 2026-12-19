@@ -1,9 +1,9 @@
 'use client';
 
-import { Billboard, Float, OrbitControls, RoundedBox, Sparkles } from '@react-three/drei';
+import { Billboard, Float, Html, OrbitControls, RoundedBox, Sparkles } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import * as THREE from 'three';
 
 import { ORBIT_DECK_FEATURES, type OrbitDeckFeature } from './orbit-deck-data';
@@ -11,9 +11,17 @@ import { ORBIT_DECK_FEATURES, type OrbitDeckFeature } from './orbit-deck-data';
 const CYAN = '#1BE5EE';
 const VIOLET = '#A272FF';
 const TILE_COLOR = '#0c1626';
+const TILE_LABEL_COLOR = '#eef4fb';
 
-const TILE_RING_RADIUS = 2.6;
-const TILE_RING_OFFSET = Math.PI / 5;
+// Screen-facing ellipse (XY plane) so all five cards ring the core instead of
+// collapsing edge-on behind it; a little depth keeps perspective readable.
+const TILE_ELLIPSE_X = 2.55;
+const TILE_ELLIPSE_Y = 1.5;
+const TILE_ELLIPSE_Z = 0.85;
+// Camera fov 42° at ~6.4 units: 2 * tan(21°) * 6.4 ≈ 4.914, so an Html
+// distanceFactor of 4.914 × fitScale keeps labels in lockstep with the tiles.
+const TILE_LABEL_DISTANCE = 4.914;
+
 const TILE_REST_EMISSIVE = 0.22;
 const TILE_HOVER_EMISSIVE = 1.1;
 const TILE_ACTIVE_EMISSIVE = 1.5;
@@ -30,39 +38,40 @@ export type OrbitDeckProps = {
 
 type DeckSceneProps = OrbitDeckProps & {
   reducedMotion: boolean;
+  portalRef: RefObject<HTMLDivElement | null>;
 };
 
 type FeatureTileProps = {
   feature: OrbitDeckFeature;
   index: number;
+  fitScale: number;
   active: boolean;
   hovered: boolean;
   reducedMotion: boolean;
+  portalRef: RefObject<HTMLDivElement | null>;
   onHover: (index: number | null) => void;
   onSelect: (index: number) => void;
   onOpen?: (index: number) => void;
 };
 
-/** Decorative overlays on the tile face must never steal pointer events from the card. */
-function noRaycast() {
-  return null;
-}
-
+/** θ = i·2π/5 starting at the top, laid out as a camera-facing ellipse. */
 function tilePosition(index: number): [number, number, number] {
-  const angle = (index / ORBIT_DECK_FEATURES.length) * Math.PI * 2 + TILE_RING_OFFSET;
+  const theta = (index / ORBIT_DECK_FEATURES.length) * Math.PI * 2 + Math.PI / 2;
   return [
-    Math.sin(angle) * TILE_RING_RADIUS,
-    Math.sin(index * 1.75) * 0.26,
-    Math.cos(angle) * TILE_RING_RADIUS
+    Math.cos(theta) * TILE_ELLIPSE_X,
+    Math.sin(theta) * TILE_ELLIPSE_Y,
+    Math.sin(theta) * TILE_ELLIPSE_Z
   ];
 }
 
 function FeatureTile({
   feature,
   index,
+  fitScale,
   active,
   hovered,
   reducedMotion,
+  portalRef,
   onHover,
   onSelect,
   onOpen
@@ -156,19 +165,51 @@ function FeatureTile({
               />
             </RoundedBox>
 
-            {/* Flat card-face accents: a token dot and two faint text bars. */}
-            <mesh position={[-0.56, 0.28, 0.046]} raycast={noRaycast}>
-              <circleGeometry args={[0.085, 24]} />
-              <meshBasicMaterial color={feature.color} toneMapped={false} />
-            </mesh>
-            <mesh position={[0.06, 0.2, 0.046]} raycast={noRaycast}>
-              <planeGeometry args={[0.72, 0.075]} />
-              <meshBasicMaterial color='#eef4fb' transparent opacity={0.32} toneMapped={false} />
-            </mesh>
-            <mesh position={[-0.08, 0, 0.046]} raycast={noRaycast}>
-              <planeGeometry args={[0.88, 0.06]} />
-              <meshBasicMaterial color='#eef4fb' transparent opacity={0.16} toneMapped={false} />
-            </mesh>
+            {/* In-tile name label rendered as a DOM overlay; pointer-events: none
+                on both wrapper and content so hover/click still hit the card.
+                The overlay portal stays mounted before this Canvas so React 19 /
+                drei Html does not drop the first label when the R3F event layer
+                connects. */}
+            <Html
+              center
+              portal={portalRef as RefObject<HTMLElement>}
+              position={[0, 0, 0.05]}
+              distanceFactor={TILE_LABEL_DISTANCE * fitScale}
+              zIndexRange={[10, 0]}
+              pointerEvents='none'
+              wrapperClass='pointer-events-none select-none'
+              style={{ pointerEvents: 'none' }}
+            >
+              <div
+                data-orbit-tile-label={feature.name}
+                className='flex items-center gap-1.5 whitespace-nowrap sm:gap-2'
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  color: TILE_LABEL_COLOR,
+                  textShadow: `0 0 12px ${feature.color}59, 0 1px 2px rgb(0 0 0 / 0.85)`
+                }}
+              >
+                <span
+                  aria-hidden='true'
+                  className='block h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2'
+                  style={{ backgroundColor: feature.color, boxShadow: `0 0 10px ${feature.color}` }}
+                />
+                <span className='text-[15px] leading-none font-semibold tracking-[0.1em] uppercase sm:text-[12px] sm:tracking-[0.16em]'>
+                  {feature.name}
+                </span>
+                {active ? (
+                  <span
+                    className='hidden text-[10px] leading-none font-medium tracking-[0.08em] sm:inline'
+                    style={{
+                      color: feature.color,
+                      textShadow: '0 1px 2px rgb(0 0 0 / 0.95), 0 0 6px rgb(0 0 0 / 0.85)'
+                    }}
+                  >
+                    · pinned
+                  </span>
+                ) : null}
+              </div>
+            </Html>
           </group>
         </Billboard>
       </Float>
@@ -176,16 +217,24 @@ function FeatureTile({
   );
 }
 
-function DeckScene({ active, hovered, onHover, onSelect, onOpen, reducedMotion }: DeckSceneProps) {
+function DeckScene({
+  active,
+  hovered,
+  onHover,
+  onSelect,
+  onOpen,
+  reducedMotion,
+  portalRef
+}: DeckSceneProps) {
   const rootRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Group>(null);
   const ringARef = useRef<THREE.Group>(null);
   const ringBRef = useRef<THREE.Group>(null);
   const { viewport } = useThree();
 
-  // Keep the tile ring and outer orbit ring inside the visible width at any
-  // aspect ratio, accounting for perspective growth of near-side cards.
-  const fitScale = Math.min(1, viewport.width / 8.4);
+  // Keep the whole tile ellipse inside the canvas at any aspect ratio,
+  // accounting for perspective growth of the near-side cards.
+  const fitScale = Math.min(1, viewport.width / 7.6, viewport.height / 5.6);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -237,9 +286,11 @@ function DeckScene({ active, hovered, onHover, onSelect, onOpen, reducedMotion }
         enableDamping
         dampingFactor={0.08}
         autoRotate={!reducedMotion}
-        autoRotateSpeed={0.55}
+        autoRotateSpeed={0.25}
         minPolarAngle={Math.PI / 2 - 0.5}
         maxPolarAngle={Math.PI / 2 + 0.55}
+        minAzimuthAngle={-0.65}
+        maxAzimuthAngle={0.65}
       />
 
       <group ref={rootRef} scale={fitScale}>
@@ -320,9 +371,11 @@ function DeckScene({ active, hovered, onHover, onSelect, onOpen, reducedMotion }
             key={feature.name}
             feature={feature}
             index={index}
+            fitScale={fitScale}
             active={active === index}
             hovered={hovered === index}
             reducedMotion={reducedMotion}
+            portalRef={portalRef}
             onHover={onHover}
             onSelect={onSelect}
             onOpen={onOpen}
@@ -336,7 +389,13 @@ function DeckScene({ active, hovered, onHover, onSelect, onOpen, reducedMotion }
 export default function OrbitDeck({ active, hovered, onHover, onSelect, onOpen }: OrbitDeckProps) {
   const reducedMotion = useReducedMotion() === true;
   const wrapRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
+  // Mount the overlay before the Canvas so Html resolves a stable portal
+  // target on its very first render.
+  const [portalReady, setPortalReady] = useState(false);
+
+  useEffect(() => setPortalReady(true), []);
 
   // Pause the render loop when the hero scrolls out of view.
   useEffect(() => {
@@ -368,21 +427,25 @@ export default function OrbitDeck({ active, hovered, onHover, onSelect, onOpen }
 
   return (
     <div ref={wrapRef} className='relative h-full w-full'>
-      <Canvas
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        camera={{ position: [0, 0.4, 6.4], fov: 42 }}
-        frameloop={inView ? 'always' : 'never'}
-      >
-        <DeckScene
-          active={active}
-          hovered={hovered}
-          reducedMotion={reducedMotion}
-          onHover={onHover}
-          onSelect={onSelect}
-          onOpen={onOpen}
-        />
-      </Canvas>
+      <div ref={portalRef} aria-hidden='true' className='pointer-events-none absolute inset-0' />
+      {portalReady ? (
+        <Canvas
+          dpr={[1, 1.75]}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          camera={{ position: [0, 0.4, 6.4], fov: 42 }}
+          frameloop={inView ? 'always' : 'never'}
+        >
+          <DeckScene
+            active={active}
+            hovered={hovered}
+            reducedMotion={reducedMotion}
+            portalRef={portalRef}
+            onHover={onHover}
+            onSelect={onSelect}
+            onOpen={onOpen}
+          />
+        </Canvas>
+      ) : null}
     </div>
   );
 }

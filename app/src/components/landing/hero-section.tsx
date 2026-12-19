@@ -53,10 +53,10 @@ function HeroHeadline({ reduce }: { reduce: boolean }) {
   return (
     <h1
       aria-label='Your study team, in one orbit.'
-      className='orbit-display text-balance text-[clamp(2.75rem,7vw,5.2rem)] leading-[0.98] font-semibold tracking-[-0.04em]'
+      className='orbit-display text-balance text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.98] font-semibold tracking-[-0.04em]'
     >
       {HEADLINE_LINES.map((line, lineIndex) => (
-        <span key={lineIndex} className='block'>
+        <span key={lineIndex} className='block sm:whitespace-nowrap'>
           {line.map((word) => {
             const index = wordIndex;
             wordIndex += 1;
@@ -131,7 +131,7 @@ export default function HeroSection() {
       </div>
 
       <div className='relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-6 sm:px-8 lg:grid-cols-12 lg:gap-8'>
-        <div className='lg:col-span-6 xl:col-span-5'>
+        <div className='lg:col-span-6 xl:col-span-6'>
           <motion.div
             className='glass orbit-pill orbit-reveal inline-flex items-center gap-2.5 px-4 py-1.5 text-xs font-medium tracking-[0.01em] text-foreground/85'
             {...reveal(0)}
@@ -176,7 +176,7 @@ export default function HeroSection() {
         </div>
 
         <motion.div
-          className='orbit-reveal flex flex-col gap-4 lg:col-span-6 xl:col-span-7'
+          className='orbit-reveal flex flex-col gap-4 lg:col-span-6 xl:col-span-6'
           {...reveal(0.3)}
         >
           {/* Interactive Orbit Deck: drag to orbit, hover to preview, click to pin. */}
