@@ -1433,3 +1433,133 @@
     transition: none;
   }
 }
+
+/* ============================================================
+   Orbit landing — charcoal card hero (HeroGrids Wealthsimple
+   Credit Card reference) + floating matte-black Teamspace card
+   ============================================================ */
+
+/* #1b1b1b through the body of the hero, fading into the Orbit navy
+   page background over the last 8rem so the next section meets it cleanly. */
+.wealth-hero {
+  background: linear-gradient(
+    180deg,
+    #1b1b1b 0%,
+    #1b1b1b calc(100% - 8rem),
+    var(--background) 100%
+  );
+}
+
+.teamspace-card-scene {
+  perspective: 1600px;
+}
+
+.teamspace-card-float {
+  transform-style: preserve-3d;
+  animation: teamspace-card-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes teamspace-card-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.teamspace-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  aspect-ratio: 1.586 / 1;
+  width: 100%;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1.7rem;
+  background: linear-gradient(135deg, #2e2e2e 0%, #181818 42%, #090909 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -1px 0 rgb(255 255 255 / 0.12),
+    inset -1px 0 0 rgb(255 255 255 / 0.06),
+    0 60px 90px -30px rgb(0 0 0 / 0.75),
+    0 30px 48px -28px rgb(0 0 0 / 0.65);
+  transform: rotateX(calc(6deg + var(--tilt-x))) rotateY(calc(-16deg + var(--tilt-y)))
+    rotateZ(-13deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Top-right light catch over a bottom-left falloff. */
+.teamspace-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(68% 62% at 80% 14%, rgb(255 255 255 / 0.24), transparent 70%),
+    radial-gradient(72% 72% at 6% 98%, rgb(0 0 0 / 0.6), transparent 74%);
+}
+
+/* Matte grain: greyscale SVG feTurbulence tiled at low opacity. */
+.teamspace-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+}
+
+.teamspace-card-lockup {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.teamspace-chip {
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #d6d9dc 0%, #9aa0a4 48%, #63686c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.4),
+    0 2px 6px rgb(0 0 0 / 0.45);
+}
+
+.teamspace-chip-lines {
+  position: absolute;
+  inset: 5px 6px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(to bottom, transparent 0 7px, rgb(0 0 0 / 0.32) 7px 8px);
+}
+
+.teamspace-chip-core {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  width: 15px;
+  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e6e9ec 0%, #8d9297 55%, #b3b8bc 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teamspace-card-float {
+    animation: none;
+  }
+
+  .teamspace-card {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+  }
+}

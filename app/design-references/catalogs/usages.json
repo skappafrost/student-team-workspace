@@ -683,6 +683,30 @@
       "adaptation": "hero-section.tsx uses it to set the word-by-word kinetic h1 and column reveal transitions to duration 0; orbit-deck.tsx uses it to disable OrbitControls autoRotate, drei Float (enabled={!reducedMotion}), Sparkles drift and ring precession while keeping drag/hover/click. globals.css restores the final visible state of `.orbit-kinetic [data-kinetic-word]` and `.orbit-reveal` under prefers-reduced-motion. The DOM detail panel (name, blurb, `Open <name>` link, aria-live) and five aria-pressed legend buttons set active on click and preview on hover/focus, so the same five features are keyboard and touch reachable without the canvas; the navbar is the restored floating glass pill from fa82818 with `.orbit-nav-scrolled` re-added to globals.css.",
       "status": "implemented",
       "evidence": "app/src/components/landing/hero-section.tsx; app/src/components/landing/orbit-deck.tsx; app/src/components/landing/orbit-navbar.tsx; app/src/styles/globals.css"
+    },
+    {
+      "slice": "Landing: card hero",
+      "visual": "charcoal split hero — eyebrow, four-line display headline and white pill CTA beside a floating matte-black card in perspective, with four dark glassy perk cards beneath",
+      "source_id": "herogrids__wealthsimple-credit-card",
+      "source_url": "https://herogrids.com/heroes/wealthsimple-en-ca",
+      "source_path": null,
+      "license": "HeroGrids reference screenshot (\"inspiration only — all designs belong to their owners\"); no code or assets copied",
+      "took": "the measured composition of the 2800×1800 reference (1400px review copy): charcoal page #1b1b1b; eyebrow 'Credit card' ~14px; headline #fdfdfd ~68px at 1400w, weight ~600, line-height ~0.95, four lines; white pill CTA ~64px tall, radius 9999px, near-black label; right column holding a matte-black card (~560px wide, ~24px corners, rotated roughly -14° in-plane with the top edge rising to the right, surface #0e0e0e in shadow → #4d4d4d where light catches at top-right, metallic chip ~11% from the left at vertical centre, brand glyph top-right, brand lockup bottom-right, soft large drop shadow below); a row of four #232323 perk cards with 1px subtle border, ~14px radius, ~22px padding, semibold ~19-20px #fdfdfd title and muted ~14-15px subline.",
+      "adaptation": "app/src/components/landing/hero-section.tsx renders the split hero with STW copy: eyebrow 'Student team workspace'; four-line h1 'Your whole / study team, / one shared / workspace' in .orbit-display at clamp(2.6rem,5.2vw,4.8rem), leading 1.02, tracking -0.03em; white pill 'Sign up' (h-14, rounded-full, bg #fdfdfd, text #141414) linking to /auth/sign-up; HERO_PERKS (Team chat / Kanban boards / Wiki notes / Deadlines) as a four-column #232323 perk row. The floating card is app/src/components/landing/teamspace-card.tsx: a CSS 3D .teamspace-card surface with the Teamspace .orbit-logo-orb glyph top-right, a CSS-built silver chip left-middle, and the 'TEAMSPACE' / 'Student Edition' lockup bottom-right. .wealth-hero fades the hero from #1b1b1b into var(--background) over its last 8rem so it meets the Orbit dark page; the existing orbit-navbar.tsx is untouched. No Wealthsimple copy, W glyph, VISA mark, imagery or code was copied.",
+      "status": "implemented",
+      "evidence": "app/src/components/landing/hero-section.tsx"
+    },
+    {
+      "slice": "Landing: card hero",
+      "visual": "pointer-tracked 3D tilt + idle float on the floating Teamspace card",
+      "source_id": "web-platform__mdn-perspective",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/CSS/perspective",
+      "source_path": null,
+      "license": "CC-BY-SA-4.0 (MDN docs) — reference only, no code copied",
+      "took": "CSS perspective + transform composition rotateX()/rotateY()/rotateZ()",
+      "adaptation": "app/src/components/landing/teamspace-card.tsx wraps the card in .teamspace-card-scene (perspective: 1600px) and .teamspace-card-float (CSS keyframes translateY 0 → -10px → 0, 6s ease-in-out infinite, disabled under prefers-reduced-motion). .teamspace-card composes rotateX(calc(6deg + var(--tilt-x))) rotateY(calc(-16deg + var(--tilt-y))) rotateZ(-13deg) with transform-style: preserve-3d. onPointerMove over the scene maps the pointer offset from centre to targets of ∓6° rotateX and ±10° rotateY, which a requestAnimationFrame lerp (0.12 per frame, 0.02° snap) eases into the --tilt-x / --tilt-y custom properties; onPointerLeave eases both back to 0deg. Touch pointers are ignored, the handlers bail when useReducedMotion() is true, and the reduced-motion media query stops the float and pins the tilt vars to 0deg. No MDN sample code copied.",
+      "status": "implemented",
+      "evidence": "app/src/components/landing/teamspace-card.tsx"
     }
   ],
   "_gaps": [
